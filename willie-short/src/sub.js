@@ -49,7 +49,7 @@ export function destroyer() {
     }
     hull.computeVertexNormals(); }
   b.add(hull, '#78858f');
-  paint(b, (x, y) => y < -.02 ? C('#5e2b24') : null);
+  paint(b, (x, y) => y < -1.05 ? C('#5e2b24') : y < -.62 ? C('#2f3a41') : null);
   b.box(5.9, .14, 56, '#39434b', { p: [0, 2.06, -1.5], uv: .5 });
   for (const s of [-1, 1]) b.box(.14, .55, 50, '#8d99a3', { p: [s * 3.0, 2.4, -2] });
   b.box(5.4, .5, 12, '#7f8b95', { p: [0, 2.3, 21] });
@@ -82,15 +82,17 @@ export function destroyer() {
       b.cyl(.27, .27, 4.6, '#2e3840', { p: [s * 4.4, 2.75 + row * .6, 3 + k * .66], r: [0, 0, PI / 2], n: 10 });
     }
   }
-  // lifelines along both sides
+  // lifelines along both sides (separate mesh: no shadow casting)
+  const rb = new Build();
   for (const sgn of [-1, 1]) {
     for (let z = -28; z <= 28; z += 2.2) {
       const t = (30 - z) / 60, w = t < .15 ? .18 + Math.pow(t / .15, .85) * 3.05 : t < .72 ? 3.2 : 3.2 - Math.pow((t - .72) / .28, 1.4) * 1.9;
-      b.box(.06, 1.0, .06, '#8d99a3', { p: [sgn * (w + .06), 2.95, z] });
+      rb.box(.06, 1.0, .06, '#8d99a3', { p: [sgn * (w + .06), 2.95, z] });
     }
-    b.box(.05, .05, 56, '#98a4ae', { p: [sgn * 3.26, 3.45, -1.5] });
-    b.box(.05, .05, 56, '#98a4ae', { p: [sgn * 3.26, 3.1, -1.5] });
+    rb.box(.05, .05, 56, '#98a4ae', { p: [sgn * 3.26, 3.45, -1.5] });
+    rb.box(.05, .05, 56, '#98a4ae', { p: [sgn * 3.26, 3.1, -1.5] });
   }
+  const rmesh = rb.mesh(steel({ met: .5, rgh: .4 })); rmesh.castShadow = false; root.add(rmesh);
   // depth-charge racks at the stern
   for (const s of [-1, 1]) b.box(.7, .5, 4.5, '#7f8a93', { p: [s * 2.0, 2.35, -27] });
   root.add(b.mesh(steel()));
@@ -98,6 +100,7 @@ export function destroyer() {
     const d = decal(4.6, 1.7, (g, W, H) => { g.fillStyle = '#eaf0f3'; g.font = `700 ${H * .92}px Oswald`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('579', W / 2, H * .55); }, 256);
     d.position.set(sg * 3.19, 1.05, 15); d.rotation.y = sg * PI / 2; root.add(d);
   }
+  root.userData.yOff = .45;
   return root;
 }
 
@@ -196,6 +199,13 @@ export function anchor() {
   return root;
 }
 
+// ---- anchor chain (unit length, scale Y to span hawse -> anchor)
+export function chain() {
+  const b = new Build();
+  for (let i = 0; i < 18; i++) b.tor(.055, .016, ST, { p: [0, -i / 17, 0], r: [i % 2 ? 0 : Math.PI / 2, 0, 0], n: 8, m: 5 });
+  return b.mesh(chrome({ met: .8 }));
+}
+
 // ---- sea surface
 const WV = [[.22, .11, 1.0, .5], [-.17, .31, 1.3, .3], [.62, -.4, 1.9, .15], [1.1, .9, 2.6, .07]];
 export const waveY = (x, z, t, A = .5) => WV.reduce((s, [a, b, c, h]) => s + h * Math.sin(a * x + b * z + c * t), 0) * A;
@@ -210,11 +220,11 @@ export function ocean(cols) {
     d+=(vec2(a,b)-.54)*.85+(vec2(c2,a)-.54)*.36*exp(-ds*.03);
     d+=vec2(sin(p.x*.63+uT*.55)+sin(p.y*.41-uT*.72),cos(p.y*.57+uT*.61)+sin(p.x*.37+uT*.44))*.0085;
     d+=vec2(sin(p.x*1.7-uT*1.3),cos(p.y*1.9+uT*1.1))*.0045*exp(-ds*.02);d*=mix(1.,.35,smoothstep(30.,220.,ds));vec3 N=normalize(vec3(-d.x,1.,-d.y)),E=normalize(cameraPosition-w),r=reflect(-E,N);r.y=abs(r.y);
-    float fr=.03+.97*pow(1.-max(dot(N,E),0.),5.);vec3 sky=mix(envH*.95,envS*1.05,smoothstep(.02,.55,r.y));vec3 col=mix(dp,sh,clamp(h*.55+.35+d.x*.3,0.,1.));col=mix(col,sky,clamp(fr*1.05,0.,.9));
-    float s=max(dot(r,sunD),0.);col+=sunC*(pow(s,340.)*3.2+pow(s,48.)*.26);
-    vec2 q=p-uS.xy;q=vec2(uS.z*q.x-uS.w*q.y,uS.w*q.x+uS.z*q.y);float kz=q.y/34.;float hw=2.3*pow(max(0.,1.-pow(abs(kz),2.6)),.7);float e=abs(q.x)-hw;float nz=tx(p*.17+uT*.03)*.6+tx(p*.43-uT*.05)*.55;
-    float f=uF*(1.-smoothstep(0.,2.2,e))*step(abs(kz),1.02);float wk=uF*uW*(1.-smoothstep(1.5,3.5+max(0.,-kz-.9)*10.,abs(q.x)))*smoothstep(-.6,-1.,kz)*exp(min(0.,kz+1.)*.5);
-    f=max(f,wk);f=max(f,smoothstep(.50,.93,h)*.72);f*=smoothstep(.42,.72,nz+f*.35);f*=mix(1.,smoothstep(.15,.75,tx(p*.09+vec2(uT*.06,-uT*.04))+.15),.55);col=mix(col,vec3(.80,.86,.88)*(sunC*.55+.28),clamp(f,0.,.92));
+    float fr=.03+.97*pow(1.-max(dot(N,E),0.),5.);vec3 sky=mix(envH*.95,envS*1.05,smoothstep(.02,.55,r.y));vec3 col=mix(dp*vec3(.92,.98,1.),sh,clamp(h*.5+.32+d.x*.26,0.,1.));col=mix(col,sky,clamp(fr*.7,0.,.58));
+    float s=max(dot(r,sunD),0.);col+=sunC*(pow(s,340.)*1.9+pow(s,42.)*.18)*mix(1.,.25,smoothstep(60.,260.,ds));
+    vec2 q=p-uS.xy;q=vec2(uS.z*q.x-uS.w*q.y,uS.w*q.x+uS.z*q.y);float kz=q.y/34.;float hw=2.05*pow(max(0.,1.-pow(abs(kz),2.6)),.8);float e=abs(q.x)-hw;float nz=tx(p*.17+uT*.03)*.6+tx(p*.43-uT*.05)*.55;
+    float f=uF*(1.-smoothstep(0.,.85,e))*step(abs(kz),1.02);float wk=uF*uW*(1.-smoothstep(1.5,3.5+max(0.,-kz-.9)*10.,abs(q.x)))*smoothstep(-.6,-1.,kz)*exp(min(0.,kz+1.)*.5);
+    f=max(f,wk);f=max(f,smoothstep(.50,.93,h)*.72);f*=smoothstep(.42,.72,nz+f*.35);f*=mix(1.,smoothstep(.15,.75,tx(p*.09+vec2(uT*.06,-uT*.04))+.15),.55);col=mix(col,vec3(.87,.93,.95)*(sunC*.34+.14),clamp(f,0.,.66));
     float z=ds*fogD;col=mix(fogC,col,exp(-z*z));gl_FragColor=vec4(col,1.);}` });
   const x = new THREE.Mesh(g, m); x.frustumCulled = false; x.userData.u = U; return x;
 }
@@ -242,7 +252,7 @@ export function tufts(spots) {
   for (let i = 0; i < 3; i++) b.ext([[-.28, 0], [0, .55], [.28, 0]], .02, i % 2 ? '#5b7a42' : '#4a6b38', { r: [0, i * 1.05, 0] });
   const m = b.mesh(g); return instanced(m.geometry, m.material, spots, 311);
 }
-const SKY_D = { top: '#2f62a0', mid: '#5f93bd', hor: '#c6dae0', cloud: '#f6f3ea', cshade: '#7d97b2', n: 20, seed: 11, cy: .5 };
+const SKY_D = { top: '#24548f', mid: '#4d80ad', hor: '#9dbccd', cloud: '#f2f0e8', cshade: '#6d88a4', n: 20, seed: 11, cy: .5 };
 const SKY_K = { top: '#2c3a78', mid: '#7d6098', hor: '#ffa866', cloud: '#ffe6c4', cshade: '#a5688a', n: 38, seed: 9, cy: .5 };
 
 // ---- open sea: destroyer, battleship, torpedo, dive bomber, rafts
@@ -256,7 +266,7 @@ export class Sea extends Set3 {
     this.iowa = this.prop(battleship());
     this.val = this.prop(valPlane());
     this.torp = this.prop(torpedo());
-    this.anc = this.prop(anchor());
+    this.anc = this.prop(anchor()); this.chain = this.prop(chain());
     this.rafts = [0, 1].map(() => this.prop(raft()));
     this.puff = new Puffs(500); this.drop = new Puffs(800, false, 'drop'); this.spark = new Puffs(32, true, 'spark');
     this.spark.mesh.renderOrder = 9;
@@ -265,7 +275,7 @@ export class Sea extends Set3 {
   }
   desAt(x, y, z, ry, o = {}) {
     const s = this.des, u = this.sea.userData.u;
-    s.visible = true; s.position.set(x, y, z);
+    s.visible = true; s.position.set(x, y + (s.userData.yOff ?? 0), z);
     s.rotation.set(o.pitch ?? 0, ry, o.roll ?? 0, 'YXZ');
     u.uS.value.set(x, z, Math.cos(ry), Math.sin(ry));
     u.uF.value = o.foam ?? 1; u.uW.value = o.wake ?? 1;
@@ -307,14 +317,14 @@ export class Harbor extends Set3 {
     coast(this, -185, '#55735f', 12, 9, 30);
     this.sis = this.prop(destroyer());
     this.des = this.prop(destroyer());
-    this.anc = this.prop(anchor());
+    this.anc = this.prop(anchor()); this.chain = this.prop(chain());
     this.puff = new Puffs(400); this.drop = new Puffs(700, false, 'drop'); this.spark = new Puffs(32, true, 'spark');
     this.spark.mesh.renderOrder = 9;
     this.scene.add(this.puff.mesh, this.drop.mesh, this.spark.mesh);
   }
   desAt(x, y, z, ry, o = {}) {
     const s = this.des, u = this.sea.userData.u;
-    s.visible = true; s.position.set(x, y, z);
+    s.visible = true; s.position.set(x, y + (s.userData.yOff ?? 0), z);
     s.rotation.set(o.pitch ?? 0, ry, o.roll ?? 0, 'YXZ');
     u.uS.value.set(x, z, Math.cos(ry), Math.sin(ry));
     u.uF.value = o.foam ?? 0; u.uW.value = o.wake ?? .6;
@@ -325,7 +335,7 @@ export class Harbor extends Set3 {
 
 // ---- destroyer deck: bulkhead, torpedo tubes, drill and arrest
 export class Deck extends Set3 {
-  constructor() { super('deck', 'sea', { R: 26 }); }
+  constructor() { super('deck', 'sea', { R: 26, dir: [-.38, .82, .42], sp: 3.5 }); }
   build() {
     this.add(skyDome(SKY_D));
     this.sea = this.add(ocean({ deep: '#0c3444', shal: '#3a7f86' }));

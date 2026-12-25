@@ -17,6 +17,7 @@ const INK = '#1b1517';
 const title = (g, lines, k, y = 400, s = 132, col = '#ffd98a') => { k = back(clamp(k)); if (k <= 0) return; g.save(); g.translate(540, y); g.scale(k, k); g.rotate(-.03); g.font = `900 ${s}px Montserrat`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.lineWidth = s * .2; g.strokeStyle = '#17120f'; lines.forEach((l, i) => g.strokeText(l, 0, i * s * .93)); const q = g.createLinearGradient(0, -s * .8, 0, s * .1); q.addColorStop(0, '#fffdf4'); q.addColorStop(.48, col); q.addColorStop(.52, '#c98a34'); q.addColorStop(1, '#ffe9b0'); g.fillStyle = q; lines.forEach((l, i) => { g.save(); g.translate(0, i * s * .93); g.fillText(l, 0, 0); g.restore(); }); g.restore(); };
 const pb = (...p) => p.forEach(q => q?.begin()), pe = (...p) => p.forEach(q => q?.end());
 const glints = (S, t, L) => { S.spark.begin(); for (const [x, y, z, t0, s = 1] of L) { const u = (t - t0) / .55; if (u > 0 && u < 1) { const k = Math.sin(u * Math.PI); S.spark.put(x, y, z, s * k, '#fff6dc', k, u * .9); } } S.spark.end(); };
+const camOf = (A, dx, dy, dz, fovy = 40, aim = .95) => ({ p: [A.x + dx, A.y + dy, A.z + dz], l: [A.x, A.y + aim, A.z], f: fovy });
 const on = (o, x, y, z) => { const v = o.localToWorld(new THREE.Vector3(x, y, z)); return [v.x, v.y, v.z]; };
 const swell = (S, t, k = .5) => ({ y: waveY(0, 0, t) * .35 * k, pitch: Math.sin(t * .8) * .012 * k, roll: Math.sin(t * .65 + 1) * .03 * k });
 const deckPos = (S, a, x, z, pose, o = {}) => { const p = on(S.des, x, o.ly ?? 2.13, z); a.set(p[0], p[1], p[2], pose, o); };
@@ -24,14 +25,26 @@ const deckPos = (S, a, x, z, pose, o = {}) => { const p = on(S.des, x, o.ly ?? 2
 const gush = (S, x, y, z, t, a, o = {}) => { const d = t - a; if (d < 0) return; const n = Math.round((o.n ?? 520)), H = o.h ?? 1.5, sz = o.s ?? 1, g = clamp(d * 3.2);
   for (let i = 0; i < 70; i++) { const u = (d * 2.6 + i / 70) % 1, w0 = .07 + u * .16 * (o.sp ?? .85); if (u > g) continue; S.puff.put(x + Math.sin(i * 2.4 + d * 9) * w0 * .6, y + H * u * .98, z + Math.cos(i * 1.7) * w0 * .5, (.20 + u * .42) * Math.min(1.3, .4 + H * .4) * (.7 + sz * .3), ['#ffffff', '#d3eef7', '#a5d8e8'][i % 3], .85 * (1 - u * .55), i * 1.3); }
   for (let i = 0; i < n; i++) { const L = .75 + R1(i) * .35, q = d - R1(i + 900) * L; if (q < 0) continue; const u = (q % L) / L, an = R1(i + 40) * TAU, sp = (.08 + R1(i + 80) * (o.sp ?? .85)) * u, hh = H * (.7 + R1(i + 11) * .5), vy = Math.abs(4 * (1 - 2 * u)); S.drop.put(x + Math.cos(an) * sp, y + hh * 4 * u * (1 - u) - u * u * (o.fall ?? .5), z + Math.sin(an) * sp * .8, (.022 + R1(i + 5) * .05) * sz, ['#ffffff', '#cfeef8', '#86cbe0'][i % 3], .95, Math.cos(an) * sp * .5, 1.1 + vy * .55); } };
-// explosion: water column + smoke + flash
+// explosion: flash -> fireball -> water column -> falling spray -> shockwave -> smoke
 const boom = (S, x, y, z, k) => {
-  if (k < 0 || k > 7) return;
-  gush(S, x, y, z, k, 0, { n: 800, h: 7, s: 2.4, sp: 1.4, fall: 1.6 });
-  pb(S.puff);
-  for (let i = 0; i < 100; i++) { const u = (k * .45 + R1(i)) % 1, a = R1(i + 7) * TAU, r = u * 5; S.puff.put(x + Math.cos(a) * r * .6, y + 2.5 + u * 8, z + Math.sin(a) * r * .6, (1.8 + u * 4) * (k < .3 ? clamp(k * 4) : 1), i % 3 ? '#3a3a3c' : '#57565a', (1 - u) * .8 * clamp(3 - k * .6)); }
-  pe(S.puff);
-  if (k < .3) { pb(S.spark); S.spark.put(x, y + 2, z, 12 * (1 - k / .3), '#fff2c8', 1); pe(S.spark); }
+  if (k < 0 || k > 8) return;
+  pb(S.drop);
+  for (let i = 0; i < 120; i++) { const a = i / 120 * TAU, r = 1.2 + k * 7.5; if (k > 2.4) break;
+    S.drop.put(x + Math.cos(a) * r, y + .16, z + Math.sin(a) * r, .4 + 1.3 * Math.max(0, 1 - k / 2.4), '#f2fbff', .8 * Math.max(0, 1 - k / 2.4), 0, 1.2); }
+  pe(S.drop);
+  gush(S, x, y, z, k, 0, { n: 1200, h: 17, s: 7.0, sp: 2.2, fall: 2.2 });
+  pb(S.spark, S.puff);
+  if (k < .55) S.spark.put(x, y + 2.2, z, 16 * Math.pow(1 - k / .55, 1.6), '#fff6d6', 1);
+  const fb = clamp(k / .35);
+  if (k < 4.2) for (let i = 0; i < 74; i++) {
+    const u2 = k / 4.2, a = R1(i) * TAU, r = (.4 + u2 * 6.6) * (.45 + R1(i + 3));
+    S.puff.put(x + Math.cos(a) * r, y + 1.2 + u2 * 5.5 + R1(i + 8) * 1.4, z + Math.sin(a) * r, (1.3 + u2 * 3.4) * fb, i % 4 === 0 ? '#ffe1a0' : i % 3 === 0 ? '#ff9142' : '#e8562c', (1 - u2 * .55) * .98, a);
+  }
+  for (let i = 0; i < 110; i++) {
+    const u2 = (k * .34 + R1(i)) % 1, a = R1(i + 7) * TAU, r = (.6 + u2 * 6.5);
+    S.puff.put(x + Math.cos(a) * r * .7, y + 1.6 + u2 * 9, z + Math.sin(a) * r * .7, u2 < .55 ? (1.4 + u2 * 4.0) : (2.2 + u2 * 5.4), u2 < .5 ? '#4c4d55' : i % 3 ? '#767780' : '#93949c', (1 - u2 * .55) * .5 * clamp((k - .5) / .9) * clamp(3.2 - k * .18), a * .7);
+  }
+  pe(S.spark, S.puff);
 };
 // FDR lip-sync from the phonemes of line 7
 const VM = { AA: 'AA', AO: 'AA', AH: 'AA', AE: 'AA', AY: 'AA', AW: 'AA', OW: 'OO', UW: 'OO', UH: 'OO', OY: 'OO', W: 'OO', R: 'OO', M: 'rest', B: 'rest', P: 'rest' };
@@ -59,7 +72,7 @@ export const SHOTS = [
   { name: 'race', a: w(11), b: w(19), set: 'sea', diss: 1,
     act(S, t, u) {
       const tz = -14 + (t - w(11)) * 13, tx = 2;
-      S.torp.visible = true; S.torp.position.set(tx, .12, tz); S.torp.rotation.set(0, 0, 0); S.torp.userData.p.rotation.z = t * 30;
+      S.torp.visible = true; S.torp.position.set(tx, -.03, tz); S.torp.rotation.set(0, 0, 0); S.torp.userData.p.rotation.z = t * 30;
       const sv = S.sea.userData.u; sv.uS.value.set(tx, tz, 1, 0); sv.uF.value = 1; sv.uW.value = .8;
       pb(S.drop);
       for (let i = 0; i < 26; i++) { const f = i / 26; S.drop.put(tx + (R1(i) - .5) * .5, .12, tz - f * 26, .45 + f * 1.7, '#eef8fa', .8 * (1 - f), 0, 2.4); }
@@ -72,7 +85,7 @@ export const SHOTS = [
     hud() {},
     cam: (u, t) => { const tz = -14 + (t - w(11)) * 13; return { p: [3.5, 1.0, tz - 9], l: [2, .3, tz + 14], f: 42, dof: .3, hand: .009 }; } },
   // ---------------------------------------------------------------- 2. meet the ship
-  { name: 'meet', a: w(19), b: w(30), set: 'sea', diss: 1,
+  { name: 'meet', a: w(19), b: w(25), set: 'sea', diss: 1,
     act(S, t, u) {
       const q = swell(S, t, .6);
       S.desAt(0, q.y, 0, .35, { ...q, foam: 1, wake: 1 });
@@ -81,8 +94,19 @@ export const SHOTS = [
       deckPos(S, S.surv[1], 1.5, 6.5, { L: L2(DL, [-60, -175], wb), R: L2(DR, [60, -175], wb), eyes: { o: .8, px: -.3 }, mouth: 'grin' });
       glints(S, t, [[...on(S.des, 0, 7.7, 13.4), w(21), 5], [...on(S.des, -3.2, 2.5, -8), w(26), 4.5]]);
     },
-    hud(g, t) { lab(g, t, w(20), 'USS WILLIAM D. PORTER', { y: 330, s: 64 }); lab(g, t, w(24), 'NOVEMBER 1943', { y: 445, s: 54 }); },
-    cam: mv({ p: [-30, 11, 46], l: [0, 3.4, 4], f: 40 }, { p: [-24, 10, 38], l: [0, 3.6, 3], f: 40 }, { dof: .25, lin: 1 }) },
+    hud(g, t) { lab(g, t, w(20), 'USS WILLIAM D. PORTER', { y: 330, s: 64 }); lab(g, t, w(23), 'DD-579', { y: 445, s: 54 }); },
+    cam: mv({ p: [-30, 12, 46], l: [0, 3.9, 5], f: 38 }, { p: [-24, 11, 37], l: [0, 4.0, 4], f: 38 }, { dof: .25, lin: 1 }) },
+  { name: 'crew', a: w(25), b: w(30), set: 'sea',
+    act(S, t, u) {
+      const q = swell(S, t, .6);
+      S.desAt(0, q.y, 0, .35, { ...q, foam: 1, wake: 1 });
+      const wa = Math.abs(Math.sin(t * 3.4)), wb = Math.abs(Math.sin(t * 3.1 + 2));
+      deckPos(S, S.surv[0], -1.5, 18, { L: L2(DL, [30, -150], wa * .5), R: L2(DR, [-40, -196], wa), turn: .2, eyes: { o: 1, px: .4, py: -.2 }, brow: { r: 6, a: .12 }, mouth: 'grin', blush: .5, hy: 1 });
+      deckPos(S, S.surv[1], 1.6, 15.4, { L: L2(DL, [-30, -150], wb * .5), R: L2(DR, [40, -196], wb), turn: -.25, eyes: { o: .95, px: -.4 }, brow: { r: 5 }, mouth: 'smile', blush: .4 });
+      glints(S, t, [[...on(S.des, 0, 7.7, 13.4), w(26), 5]]);
+    },
+    hud() {},
+    cam: (u, t, dt, S) => { const A = S.surv[0].root.position; return { ...camOf(A, -0.7, 2.0, 9.4, 38, 1.45), dof: .5, hand: .01 }; } },
   // ---------------------------------------------------------------- 3. leaving harbour
   { name: 'back', a: w(30), b: w(39), set: 'harbor', diss: 1,
     act(S, t, u) {
@@ -101,14 +125,17 @@ export const SHOTS = [
       S.sis.visible = true; S.sis.position.set(9, 0, 26); S.sis.rotation.set(0, .12, 0); S.sis.updateMatrixWorld(true);
       S.desAt(-14, 0, -15 - u * 4, 0, { foam: .3, wake: .2 });
       const sw = Math.sin(t * 2.6) * .34 + .3;
-      const bp = on(S.des, 2.6, 1.9, 27.5);
+      const hs = on(S.des, 1.9, 2.5, 29.0);
+      const bp = hs;
       S.anc.visible = true; S.anc.position.set(bp[0], bp[1], bp[2]); S.anc.rotation.set(0, .4, sw); S.anc.updateMatrixWorld(true);
+      { const d = 3.6, ch = S.chain; ch.visible = true; ch.position.set(hs[0], hs[1] - d, hs[2] + .05); ch.rotation.set(0, 0, 0); ch.scale.set(1, d, 1); ch.updateMatrixWorld(true); }
       const ct = t - w(43);
       if (ct > 0 && ct < 1.6) {
         const tip = on(S.anc, 1.7, -1.7, 0);
         pb(S.spark, S.puff);
         for (let i = 0; i < 14; i++) S.spark.put(tip[0] + (R1(i) - .5) * .8, tip[1] + .45 + (R1(i + 3) - .5) * .8, tip[2] + (R1(i + 7) - .5) * .8, .5 + R1(i + 11) * .7, '#ffd257', Math.max(0, 1 - ct / 1.6));
         S.puff.put(tip[0], tip[1] + .4, tip[2], 1.6 * Math.min(1, ct * 4) * (1 - ct / 1.6) + .3, '#cfd6da', .7 * (1 - ct / 1.6));
+        for (let i = 0; i < 16; i++) { const a = R1(i) * 6.28, sp = .8 + R1(i + 5) * 2.2; S.puff.put(tip[0] + Math.cos(a) * sp * ct, tip[1] + .3 + R1(i + 9) * 1.4, tip[2] + Math.sin(a) * sp * ct, .12 + R1(i + 2) * .1, i % 2 ? '#d9c8a8' : '#b9a888', Math.max(0, 1 - ct / 1.4)); }
         pe(S.spark, S.puff);
         glints(S, t, [[tip[0], tip[1] + .45, tip[2], w(43), 3]]);
       }
@@ -120,24 +147,24 @@ export const SHOTS = [
   { name: 'primer', a: w(47), b: w(58), set: 'deck', diss: 1,
     act(S, t, u) {
       const k = sm(w(49), w(50), t);
-      S.ens.set(-1.6, 0, 3.5, { L: [-60, -105], R: L2([60, -105], [48, -175], k), turn: .2, eyes: { o: .9, px: .35, py: .15 }, brow: { r: 3 * k }, mouth: k > .5 ? 'smile' : 'rest', lean: .04 * k, armsTop: 1, top: g => { g.beginPath(); g.arc(0, -112, 7, 0, 7); g.fillStyle = '#d9a441'; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); } });
+      S.ens.set(-3.4, 0, 4.6, { L: [-60, -105], R: L2([60, -105], [48, -175], k), turn: .2, eyes: { o: .9, px: .35, py: .15 }, brow: { r: 3 * k }, mouth: k > .5 ? 'smile' : 'rest', lean: .04 * k, armsTop: 1, top: g => { g.beginPath(); g.arc(0, -112, 7, 0, 7); g.fillStyle = '#d9a441'; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); } });
       S.crew[0].set(4.2, 0, 2.6, { L: [-55, -110], R: L2([55, -110], [95, -150], sm(w(56), w(57), t)), turn: -.5, eyes: { o: .7, px: .5 }, mouth: 'rest', lean: .1, armsTop: 1 });
       S.crew[1].set(3.0, 0, 4.6, { L: [-50, -100], R: [50, -100], turn: -.35, eyes: { o: .6, px: .4 }, mouth: 'rest' });
       S.crate.visible = true; S.crate.position.set(-3.6, 0, 1.2); S.crate.rotation.y = .3;
       glints(S, t, [[-1.1, 1.7, 3.3, w(51), 2.2]]);
     },
     hud() {},
-    cam: mv({ p: [1.6, 3.1, 13.5], l: [-1.2, 1.3, 3], f: 36 }, { p: [.9, 2.9, 12.2], l: [-1.4, 1.25, 3.2], f: 36 }, { dof: .5 }) },
+    cam: (u, t, dt, S) => { const A = S.ens.root.position; return { ...camOf(A, -2.6, 1.6, 7.4, 40, 1.05), dof: .55, hand: .01 }; } },
   { name: 'fire12', a: w(58), b: w(65), set: 'deck',
     act(S, t, u) {
       const p1 = sm(w(58), w(59), t), p2 = sm(w(61), w(62), t), pull = Math.max(p1, p2);
-      S.ens.set(-5.4, 0, 4.2, { L: [-60, -105], R: L2([48, -175], [95, -130], pull), turn: .45, eyes: { o: .95, px: .35 }, brow: { a: p2 > .5 ? -.3 : .1, r: 4 }, mouth: p2 > .5 ? 'frown' : 'AA', mo: .6, lean: .05, armsTop: 1, top: g => { g.beginPath(); g.arc(0, -112, 7, 0, 7); g.fillStyle = '#d9a441'; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); } });
-      S.crew[0].set(-3.6, 0, 6.4, { L: [-55, -110], R: L2([55, -110], [95, -150], pull), turn: .35, eyes: { o: .7, px: .5 }, mouth: pull > .6 ? 'OO' : 'AA', mo: .7, lean: .12 * pull, armsTop: 1 });
-      S.crew[1].set(-1.4, 0, 8.6, { L: [-50, -100], R: [50, -100], turn: .2, eyes: { o: .6, px: .4 }, mouth: 'rest', brow: { a: p2 > .5 ? -.25 : 0, r: 2 } });
+      S.ens.set(2.4, 0, 7.0, { L: [-60, -105], R: L2([48, -175], [95, -130], pull), turn: .45, eyes: { o: .95, px: .35 }, brow: { a: p2 > .5 ? -.3 : .1, r: 4 }, mouth: p2 > .5 ? 'frown' : 'AA', mo: .6, lean: .05, armsTop: 1, top: g => { g.beginPath(); g.arc(0, -112, 7, 0, 7); g.fillStyle = '#d9a441'; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); } });
+      S.crew[0].set(2.6, 0, 16.4, { L: [-55, -110], R: L2([55, -110], [95, -150], pull), turn: .35, eyes: { o: .7, px: .5 }, mouth: pull > .6 ? 'OO' : 'AA', mo: .7, lean: .12 * pull, armsTop: 1 });
+      S.crew[1].set(0.6, 0, 17.4, { L: [-50, -100], R: [50, -100], turn: .2, eyes: { o: .6, px: .4 }, mouth: 'rest', brow: { a: p2 > .5 ? -.25 : 0, r: 2 } });
       S.crate.visible = true; S.crate.position.set(-3.6, 0, 1.2); S.crate.rotation.y = .3;
     },
     hud(g, t) { lab(g, t, w(58), 'FIRE ONE', { y: 300, s: 76 }); lab(g, t, w(61), 'FIRE TWO', { y: 430, s: 76 }); },
-    cam: mv({ p: [-2.2, 3.1, 15.0], l: [4.0, 1.9, 2.2], f: 38 }, { p: [-2.5, 3.0, 14.2], l: [4.0, 1.85, 2.2], f: 38 }, { dof: .45 }) },
+    cam: (u, t, dt, S) => { const A = S.ens.root.position; return { ...camOf(A, -1.7 + u * .2, 1.55, 7.9 - u * .35, 40, 1.15), dof: .5, hand: .01 }; } },
   { name: 'fire3', a: w(65), b: w(72), set: 'deck', whipIn: 1,
     act(S, t, u) {
       const k = t - (w(65) + .25);
@@ -168,7 +195,7 @@ export const SHOTS = [
   { name: 'run', a: w(72), b: w(83), set: 'sea', diss: 1,
     act(S, t, u) {
       const tz = -6 + (t - w(72)) * 14, tx = 4;
-      S.torp.visible = true; S.torp.position.set(tx, .1, tz); S.torp.rotation.set(0, 0, 0); S.torp.userData.p.rotation.z = t * 30;
+      S.torp.visible = true; S.torp.position.set(tx, -.05, tz); S.torp.rotation.set(0, 0, 0); S.torp.userData.p.rotation.z = t * 30;
       const sv = S.sea.userData.u; sv.uS.value.set(tx, tz, 1, 0); sv.uF.value = 1; sv.uW.value = .9;
       pb(S.drop);
       for (let i = 0; i < 30; i++) { const f = i / 30; S.drop.put(tx + (R1(i) - .5) * .6, .12, tz - f * 30, .5 + f * 1.9, '#eef8fa', .8 * (1 - f), 0, 2.4); }
@@ -196,7 +223,7 @@ export const SHOTS = [
       glints(S, t, [[...on(S.iowa, 0, 14, 16), w(87), 6]]);
     },
     hud(g, t) { lab(g, t, w(84), 'USS IOWA', { y: 300, s: 74 }); },
-    cam: mv({ p: [30, 20, 62], l: [-2, 9, 128], f: 40 }, { p: [26, 18, 70], l: [-2, 9, 126], f: 40 }, { dof: .3 }) },
+    cam: mv({ p: [42, 15, 96], l: [-5, 7, 150], f: 38 }, { p: [38, 14, 104], l: [-5, 7, 148], f: 38 }, { dof: .35 }) },
   { name: 'boom', a: w(97), b: w(112), set: 'sea',
     act(S, t, u) {
       S.iowaAt(-6, 120, 0, { roll: .04 });
@@ -209,17 +236,17 @@ export const SHOTS = [
       glints(S, t, [[...on(S.iowa, 0, 14, 16), w(100), 5]]);
     },
     hud(g, t) { lab(g, t, w(99), '3,000 YARDS', { y: 300, s: 74 }); },
-    cam: mv({ p: [26, 11, -30], l: [1, 3, 7], f: 36 }, { p: [24, 10, -24], l: [1, 3, 6], f: 36 }, { dof: .4, fn: (u, t) => ({ shake: (() => { const k = t - (w(98) + .3); return k > 0 && k < .8 ? (1 - k / .8) * .05 : 0; })() }) }) },
+    cam: (u, t, dt, S) => { const e = on(S.iowa, 0, 0, -115); const k = t - (w(98) + .3); const sh = k > 0 && k < .8 ? (1 - k / .8) * .05 : 0; return { p: [e[0] + 25 - u * 3, 9.5, e[2] - 34 + u * 4], l: [e[0], 5.0, e[2]], f: 38, dof: .4, hand: .012, shake: sh }; } },
   // ---------------------------------------------------------------- 7. under arrest
   { name: 'arrest', a: w(112), b: w(124), set: 'deck', diss: 1,
     act(S, t, u) {
       for (let i = 0; i < 6; i++) {
-        S.crew[i].set(-6 + i * 2.1, 0, -13.5, { L: [-62, -108], R: [62, -108], turn: (i % 2 ? .1 : -.1), eyes: { o: .55 + .2 * R1(i), py: .2 }, brow: { a: -.25, r: 2 }, mouth: ['frown', 'wob', 'rest'][i % 3], lean: (i % 2 ? .03 : -.03) });
+        S.crew[i].set(-5.6 + i * 2.24, 0, -12.6 + (i % 2) * 1.1, { L: [-62, -108], R: [62, -108], turn: (i % 2 ? .1 : -.1), eyes: { o: .55 + .2 * R1(i), py: .2 }, brow: { a: -.25, r: 2 }, mouth: ['frown', 'wob', 'rest'][i % 3], lean: (i % 2 ? .03 : -.03) });
       }
-      S.ens.set(-7.5, 0, -11.5, { L: [-60, -105], R: [60, -105], turn: .3, eyes: { o: .7, py: .3 }, brow: { a: -.3, r: 3 }, mouth: 'frown' });
+      S.ens.set(-6.6, 0, -10.4, { L: [-60, -105], R: [60, -105], turn: .3, eyes: { o: .7, py: .3 }, brow: { a: -.3, r: 3 }, mouth: 'frown' });
       const mx = lerp(-9, 9, sm(w(113), w(121), t));
       S.mp.set(mx, 0, -8.5, { ...walk(t * 7.5, 16), L: [-60, -100], R: L2([-60, -100], [95, -130], sm(w(117), w(119), t)), turn: 0, eyes: { o: .9, px: mx > 0 ? .5 : -.5 }, brow: { a: .15, r: 3 }, mouth: 'rest' });
-      glints(S, t, [[-6, 5.4, -17, w(116), 3.5]]);
+      
     },
     hud() {},
     cam: mv({ p: [3.5, 2.4, 4], l: [-2, 1.6, -12], f: 40 }, { p: [-2.5, 2.2, 3], l: [-1, 1.5, -12], f: 40 }, { dof: .5 }) },
@@ -229,7 +256,7 @@ export const SHOTS = [
       const k = sm(w(126), w(128), t);
       S.fdr.set(0, 1.0, -4.0, { noLegs: 1, L: [-75, -118], R: L2([75, -118], [92, -165], k), lean: .05, eyes: { o: .95, px: .15, py: .1 }, brow: { r: 2 }, mouth: k > .5 ? 'AA' : 'rest', mo: .6, hy: -2 });
       S.capt.set(2.8, 0, -.6, { L: DL, R: L2(DR, [98, -178], k), turn: -.55, eyes: { o: .9, px: -.3 }, brow: { r: 3, a: .1 }, mouth: 'rest' });
-      glints(S, t, [[-.9, 2.1, -3.4, w(127), 2.5], [1.4, 1.75, .8, w(128), 2]]);
+      
     },
     hud() {},
     cam: mv({ p: [-2.2, 2.05, 3.6], l: [.2, 1.75, -3.6], f: 38 }, { p: [-2.0, 2.0, 3.0], l: [.1, 1.72, -3.8], f: 38 }, { dof: .55 }) },
@@ -238,7 +265,7 @@ export const SHOTS = [
       const sp = talk(t, 7);
       S.fdr.set(0, 1.0, -4.0, { noLegs: 1, L: [-75, -118], R: L2([75, -118], [88, -172], sm(w(131), w(133), t)), lean: .04 + .03 * Math.sin(t * 1.4), eyes: { o: 1, px: .1 }, brow: { r: 3, a: -.1 }, ...sp, hy: -1 });
       S.capt.set(2.8, 0, -.6, { L: L2([98, -178], DL, sm(w(134), w(136), t)), R: DR, turn: -.55, eyes: { o: .9, px: -.3 }, mouth: 'rest' });
-      glints(S, t, [[1.7, 2.1, -2.6, w(135), 2.2]]);
+      
     },
     hud() {},
     cam: mv({ p: [-1.9, 1.95, 2.9], l: [.1, 1.72, -3.8], f: 38 }, { p: [-1.7, 1.9, 2.4], l: [.05, 1.72, -3.9], f: 38 }, { dof: .65 }) },
@@ -257,21 +284,25 @@ export const SHOTS = [
       glints(S, t, [[...on(S.des, 0, 7.6, 13.4), w(145), 4.5]]);
     },
     hud(g, t) { lab(g, t, w(141), 'OKINAWA · 1945', { y: 310, s: 64 }); },
-    cam: (u) => { const k = sm(w(141), w(152), u * 0 + (0)); return { p: [-26 + u * 6, 4 - u * .6, 40 - u * 6], l: [8 - u * 18, 20 - u * 14, 55 - u * 34], f: 44, dof: .35 }; } },
+    cam: (u, t) => { const f = sm(w(141), w(151), t); const px = lerp(95, -14, f), py = lerp(70, 6, f), pz = lerp(130, 18, f);
+      return { p: [px - 13 - u * 3, py * .6 + 2, pz + 17 - u * 3], l: [px, py, pz], f: 40, dof: .35, hand: .008 }; } },
   { name: 'crash', a: w(152), b: w(163), set: 'sea', whipIn: 1,
     act(S, t, u) {
       const q = swell(S, t, .7);
       S.desAt(-4, q.y, -4, -.9 + sm(w(156), w(162), t) * .3, { ...q, foam: 1, wake: 1, roll: .04 });
       const k = t - (w(152) + .35);
       if (k >= 0) {
-        const f = clamp(k / 2.3);
-        const px = lerp(26, -2, f), pz = lerp(38, 4, f), py = lerp(9, -2.4, f * f);
-        S.valAt(px, Math.max(py, -2.6), pz, Math.atan2(-32, -36), { pitch: .5 + f * .35, roll: .2 });
+        const f = clamp(k / 1.9);
+        const px = lerp(34, 6, f), pz = lerp(46, 16, f), py = lerp(13, .3, f * f);
+        if (py > .4) { S.valAt(px, py, pz, Math.atan2(-28, -30), { pitch: .48 + f * .5, roll: .26 }); S.val.visible = true; }
+        else {
+          S.val.visible = false;
+          const ik = t - (w(152) + .35 + 1.9);
+          if (ik >= 0 && ik < 1.6) { gush(S, px, 0, pz, ik, 0, { n: 900, h: 8, s: 5.0, sp: 2.0 }); if (ik < .2) { pb(S.spark); S.spark.put(px, 1.2, pz, 9 * (1 - ik / .2), '#fff0c4', 1); pe(S.spark); } }
+        }
         if (S.val.userData.prop) S.val.userData.prop.rotation.z = t * 40;
-        if (py < -1.9) S.val.visible = false;
-        if (py > -1.9 && f > .1) gush(S, px, 0, pz, (k - .2) % .9, 0, { n: 60, h: 1.4, s: .8, sp: 1.1 });
         const ek = t - (w(161) + .2);
-        if (ek > 0) boom(S, -8, 0, 2, ek);
+        if (ek > 0) { boom(S, -7, -1.2, 3, ek); if (ek > .1) S.des.position.y += Math.sin(Math.min(1, ek * 1.4) * Math.PI) * 1.1; }
       }
       glints(S, t, [[...on(S.des, 0, 7.6, 13.4), w(157), 4]]);
     },
@@ -284,7 +315,7 @@ export const SHOTS = [
       S.desAt(-4, -3.2 * k, -2, -.15, { pitch: -.32 * k, roll: .06 * k, foam: .6, wake: 0 });
       pb(S.drop);
       const c = on(S.des, 0, 0, 0);
-      for (let i = 0; i < 80; i++) { const a = i / 80 * TAU + t * .3, r = 26 + R1(i) * 8; S.drop.put(c[0] + Math.cos(a) * r * .5, .1, c[2] + Math.sin(a) * r, .8 + R1(i + 4) * 1.6, '#eef8fa', .6 * k, 0, 2); }
+      for (let i = 0; i < 90; i++) { const a = i / 90 * TAU + t * .3, r = 24 + R1(i) * 9; S.drop.put(c[0] + Math.cos(a) * r * .5, .08, c[2] + Math.sin(a) * r, .07 + R1(i + 4) * .16, '#eef8fa', .5 * k, 0, 2); }
       pe(S.drop);
       glints(S, t, [[...on(S.des, 0, 5, 8), w(166), 4]]);
     },
@@ -306,12 +337,12 @@ export const SHOTS = [
         }
       });
       pb(S.drop);
-      for (let i = 0; i < 40; i++) { const p = (t * .8 + R1(i)) % 1; S.drop.put(6 + (R1(i + 2) - .5) * 8, .1, 4 + (R1(i + 5) - .5) * 10, .5 + p, '#eef8fa', .5 * (1 - p), 0, 2); }
+      for (let i = 0; i < 26; i++) { const p = (t * .8 + R1(i)) % 1; S.drop.put(2 + (R1(i + 2) - .5) * 3.4, .06, 5 + (R1(i + 5) - .5) * 4.2, .05 + p * .16, '#eef8fa', .42 * (1 - p), 0, 2); }
       pe(S.drop);
-      glints(S, t, [[6, 1.6, 4, w(175), 3.5]]);
+      
     },
     hud(g, t) { lab(g, t, w(180), '0 LOST', { y: 330, s: 88 }); },
-    cam: mv({ p: [15, 3.6, 27], l: [0, 1.2, 7], f: 40 }, { p: [12, 3.2, 22], l: [-.5, 1.1, 6], f: 40 }, { dof: .5 }) },
+    cam: mv({ p: [8.4, 2.2, 13.5], l: [1.2, 1.35, 4.6], f: 38 }, { p: [7.2, 2.1, 11.8], l: [1.0, 1.3, 4.4], f: 38 }, { dof: .55 }) },
   // ---------------------------------------------------------------- 11. remember
   { name: 'end', a: w(184), b: 1e9, set: 'dusk', diss: 1,
     act(S, t, u) {
@@ -328,4 +359,4 @@ export const SHOTS = [
 ];
 for (const s of SHOTS) if (s.b > 1e8) s.b = DUR;
 
-for (const s of SHOTS) { const c0 = s.cam; s.cam = (u, t, dt, S) => { const r = c0(u, t, dt, S); r.ex = (r.ex ?? 1) * .88; return r; }; }
+for (const s of SHOTS) { const c0 = s.cam; s.cam = (u, t, dt, S) => { const r = c0(u, t, dt, S); r.ex = (r.ex ?? 1) * 1.02; return r; }; }
