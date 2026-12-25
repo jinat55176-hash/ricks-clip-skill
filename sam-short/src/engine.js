@@ -43,7 +43,17 @@ export function getTex(n) {
     case 'grunge': c = strokes(512, '#dedede', ['#ffffff', '#c6c6c6', '#b4b4b4', '#eeeeee', '#d2cfc8'], 2600, 30, 9, 9, .2, .28);
       g = c.getContext('2d'); for (let i = 0; i < 260; i++) { g.globalAlpha = .35; g.fillStyle = r() > .5 ? '#8c8478' : '#ffffff'; const s = r() * 3.4; g.fillRect(r() * 512, r() * 512, s * (1 + r() * 3), s); } break;
     case 'canvas': c = strokes(512, '#d9d9d2', ['#ffffff', '#bdbdb4', '#c9c9bf'], 1500, 40, 6, 21, 1.57, .3); g = c.getContext('2d'); g.globalAlpha = .13; g.strokeStyle = '#444'; for (let i = 0; i < 512; i += 4) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 512); g.moveTo(0, i); g.lineTo(512, i); g.stroke(); } break;
-    case 'wood': c = strokes(512, '#c9bfb0', ['#ffffff', '#a89a86', '#8a7a66', '#ddd2c2'], 1400, 120, 3, 31, 0, .35); g = c.getContext('2d'); g.globalAlpha = .7; g.fillStyle = '#3a2a1e'; for (let i = 0; i < 4; i++) g.fillRect(0, i * 128, 512, 3); break;
+    case 'wood': c = strokes(512, '#cbbfa9', ['#ffffff', '#b09a7c', '#8a7458', '#ded2be', '#a08a6c'], 2600, 150, 2.2, 31, 0, .38); g = c.getContext('2d');
+      for (let i = 0; i < 4; i++) { const y = i * 128; g.globalAlpha = .85; g.fillStyle = '#2e2018'; g.fillRect(0, y, 512, 4); g.globalAlpha = .5; g.fillStyle = '#f0e4cf'; g.fillRect(0, y + 4, 512, 2); }
+      for (let i = 0; i < 26; i++) { const y = r() * 512, x = r() * 512; g.globalAlpha = .18 + r() * .2; g.strokeStyle = '#6b563e'; g.lineWidth = 1 + r() * 1.4; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + 90, y + (r() - .5) * 8, x + 200, y + (r() - .5) * 8, x + 300, y + (r() - .5) * 6); g.stroke(); }
+      for (let i = 0; i < 6; i++) { const y = r() * 512, x = r() * 512; for (let k = 3; k > 0; k--) { g.globalAlpha = .22; g.strokeStyle = '#5a462f'; g.lineWidth = 1.6; g.beginPath(); g.ellipse(x, y, k * 5, k * 3.2, 0, 0, 7); g.stroke(); } }
+      g.globalAlpha = 1; break;
+    case 'steel': c = strokes(512, '#dcdfe1', ['#ffffff', '#c9cdcf', '#b9bec1', '#e8eaeb', '#b0b6ba'], 2200, 90, 6, 71, null, .3); g = c.getContext('2d');
+      for (const p of [0, 128, 256, 384]) { g.globalAlpha = .55; g.fillStyle = '#6a7175'; g.fillRect(p, 0, 3, 512); g.fillRect(0, p, 512, 3); g.globalAlpha = .35; g.fillStyle = '#f6f8f9'; g.fillRect(p + 3, 0, 2, 512); g.fillRect(0, p + 3, 512, 2); }
+      for (let i = 0; i < 15; i++) for (let j = 0; j < 15; j++) { const x = 12 + i * 32 + (j % 2) * 8, y = 12 + j * 32; g.globalAlpha = .5; g.fillStyle = '#7f868a'; g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); g.globalAlpha = .55; g.fillStyle = '#fbfcfc'; g.beginPath(); g.arc(x - .8, y - .9, 1.4, 0, 7); g.fill(); }
+      for (let i = 0; i < 22; i++) { const x = r() * 512, y = r() * 512, h = 30 + r() * 150; const q = g.createLinearGradient(x, y, x + (r() - .5) * 10, y + h); q.addColorStop(0, 'rgba(120,74,44,.5)'); q.addColorStop(1, 'rgba(120,74,44,0)'); g.fillStyle = q; g.fillRect(x - 1.5, y, 3 + r() * 3, h); }
+      for (let i = 0; i < 40; i++) { g.globalAlpha = .12 + r() * .18; g.strokeStyle = '#8d9498'; g.lineWidth = 1 + r() * 1.2; const x = r() * 512, y = r() * 512; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - .5) * 90, y + (r() - .5) * 20); g.stroke(); }
+      g.globalAlpha = 1; break;
     case 'plaster': c = strokes(512, '#e6e2da', ['#ffffff', '#cfc9bd', '#d9d3c6', '#bfb7a8'], 1600, 26, 14, 41, null, .25); break;
     case 'stone': { [c, g] = canvas(512); g.fillStyle = '#6b6256'; g.fillRect(0, 0, 512, 512); for (let y = 0; y < 8; y++) for (let x = -1; x < 6; x++) { const ox = (y % 2) * 48; const w = 82 + r() * 10, v = 165 + r() * 60; g.fillStyle = `rgb(${v},${v * .95},${v * .86})`; g.beginPath(); g.roundRect(x * 96 + ox + 4, y * 64 + 4, w, 55, 14); g.fill(); g.globalAlpha = .25; g.fillStyle = '#fff'; g.fillRect(x * 96 + ox + 14, y * 64 + 9, w - 30, 6); g.globalAlpha = 1; } } break;
     case 'tiles': { [c, g] = canvas(512); g.fillStyle = '#5e4a42'; g.fillRect(0, 0, 512, 512); for (let y = 0; y < 16; y++) for (let x = -1; x < 16; x++) { const v = 170 + r() * 70; g.fillStyle = `rgb(${v},${v * .93},${v * .88})`; g.beginPath(); g.roundRect(x * 32 + (y % 2) * 16 + 1, y * 32, 30, 35, [0, 0, 12, 12]); g.fill(); g.strokeStyle = 'rgba(40,20,15,.45)'; g.stroke(); } } break;
@@ -210,6 +220,47 @@ export class Build {
 export function decal(w, h, draw, res = 256, o = {}) { const [c, g] = canvas(Math.round(res * w / Math.max(w, h)), Math.round(res * h / Math.max(w, h))); draw(g, c.width, c.height); const t = tex(c); const m = lite({ map: t, transparent: o.transparent ?? true, at: o.at, po: -2, side: o.side, dw: o.transparent === false, em: o.em, emi: o.emi, emap: 1 }); const x = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); x.receiveShadow = true; return x; }
 
 // ---------- sky dome
+
+// ---------- procedural volumetric-looking sky (fbm clouds, sun disk, horizon haze) — pure code
+export function skyShader(o = {}) {
+  const P = { top: '#1d4a84', mid: '#5b90bd', hor: '#cfe0e4', cloud: '#fffaf0', shade: '#8ea3b8', sun: '#fff3d2', cov: .50, scl: 1.0, sunD: [0, .5, -1], ...o };
+  const U = { top: { value: C(P.top) }, mid: { value: C(P.mid) }, hor: { value: C(P.hor) }, cl: { value: C(P.cloud) }, sh: { value: C(P.shade) }, sc: { value: C(P.sun) }, sunD: { value: V(...P.sunD).normalize() }, uT: { value: 0 }, cov: { value: P.cov }, scl: { value: P.scl }, k: { value: P.k ?? 1 } };
+  const m = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: U,
+    vertexShader: 'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `uniform vec3 top,mid,hor,cl,sh,sc,sunD;uniform float uT,cov,scl,k;varying vec3 w;
+      float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+        float a=hash(i),b=hash(i+vec2(1.,0.)),c=hash(i+vec2(0.,1.)),d=hash(i+vec2(1.,1.));
+        return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
+      float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*noise(p);p=p*2.03+vec2(1.7,-2.3);a*=.5;}return s;}
+      void main(){
+        vec3 d=normalize(w-cameraPosition);
+        float y=max(d.y,0.);
+        vec3 col=mix(hor,mid,smoothstep(0.,.20,pow(y,.8)));
+        col=mix(col,top,smoothstep(.16,.92,y));
+        vec3 sd=normalize(sunD);float s=max(dot(d,sd),0.);
+        col+=sc*(pow(s,1500.)*11.+pow(s,110.)*.55+pow(s,9.)*.07);
+        col=mix(col,hor*.94,smoothstep(.10,0.,y)*.28);
+        if(d.y>.008){
+          vec2 uv=d.xz/max(d.y,.02);
+          vec2 q=uv*.60*scl+vec2(uT*.0042,uT*.0019);
+          float f=fbm(q*1.05)*.72+fbm(q*2.85+4.1)*.34;
+          float dens=smoothstep(cov,cov+.20,f);
+          vec2 so=normalize(sd.xz+vec2(1e-4,0.))*0.13;
+          float fl=fbm((q+so)*1.05)*.72+fbm((q+so)*2.85+4.1)*.34;
+          float lit=clamp((dens-smoothstep(cov,cov+.20,fl))*5.0+(1.-dens),0.,1.);
+          vec3 cc=mix(sh*1.03,cl,lit);
+          cc+=sc*pow(max(dot(d,sd),0.),14.)*.42*(1.-dens);
+          col=mix(col,cc,dens*smoothstep(.008,.085,d.y)*.96);
+        }
+        col=mix(col,hor,0.0);
+        gl_FragColor=vec4(col*k,1.);
+      }`
+  });
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(520, 48, 32), m); mesh.renderOrder = -10; mesh.frustumCulled = false; mesh.userData.u = U; return mesh;
+}
+
 export function skyDome(o) {
   const { top, mid, hor, cloud = '#fff6e2', cshade = '#a9b6cc', n = 26, seed = 4, cy = .52, stars = 0, moon = null, k = 1 } = o;
   const [c, g] = canvas(2048, 1024), r = rng(seed);
@@ -301,7 +352,7 @@ export class Post {
         float w=1.-float(i)/26.;acc+=s*lum*sky*w;ws+=w;}
       gl_FragColor=vec4(acc/max(ws,.001)*st,1.);}`, { t: { value: null }, dT: { value: this.rt.depthTexture }, uSun: { value: new THREE.Vector2(.5, .8) }, n: { value: .1 }, f: { value: 900 }, st: { value: 0 } });
     this.fin = S(`#include <packing>
-      uniform sampler2D t,b,a,dT,ry;uniform float n,f,foc,rng,dof,blo,expo,sat,vig,fade,grade;uniform vec2 res,whip;uniform vec3 warm,cool;varying vec2 v;
+      uniform sampler2D t,b,a,dT,ry;uniform float n,f,foc,rng,dof,blo,expo,sat,vig,fade,grade;uniform vec2 res,whip;uniform vec3 warm,cool;uniform float con;varying vec2 v;
       float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
       vec3 samp(vec2 u){return texture2D(t,u).rgb;}
@@ -311,13 +362,13 @@ export class Post {
         c*=mix(1.,texture2D(a,v).r,.72*(1.-smoothstep(25.,60.,z)));c=mix(c,bl,k);}
       c+=texture2D(ry,v).rgb;
       vec3 bb=texture2D(b,v).rgb;c+=max(bb-.85,0.)*blo;
-      c=aces(c*expo);float l=dot(c,vec3(.2126,.7152,.0722));
+      c=aces(c*expo);c=(c-.5)*con+.5;c=max(c,vec3(0.));float l=dot(c,vec3(.2126,.7152,.0722));
       c=mix(vec3(l),c,sat);c*=mix(cool,warm,smoothstep(.08,.75,l));c=mix(vec3(.48),c,grade);c=max(c,0.);
       c=pow(c,vec3(1./2.2));
       vec2 p=v*res/2.6;p=mat2(.707,-.707,.707,.707)*p;float dt=smoothstep(.2,.8,sin(p.x)*sin(p.y)*.5+.5);c*=.978+.03*dt;
       c*=.982+.036*hash(floor(v*res/1.5));
       vec2 e=v-.5;c*=1.-vig*pow(length(e*vec2(.9,1.05))*1.35,2.4);
-      gl_FragColor=vec4(c*fade,1.);}`, { grade: { value: 1 }, ry: { value: this.ray.texture }, t: { value: this.rt.texture }, b: { value: this.b1.texture }, a: { value: this.ao.texture }, dT: { value: this.rt.depthTexture }, n: { value: .1 }, f: { value: 900 }, foc: { value: 8 }, rng: { value: 6 }, dof: { value: 1 }, blo: { value: .35 }, expo: { value: 1 }, sat: { value: 1.12 }, vig: { value: .32 }, fade: { value: 1 }, res: { value: new THREE.Vector2(ow, oh) }, whip: { value: new THREE.Vector2() }, warm: { value: V(1.04, 1.0, .95) }, cool: { value: V(.95, .98, 1.08) } });
+      gl_FragColor=vec4(c*fade,1.);}`, { grade: { value: 1 }, ry: { value: this.ray.texture }, t: { value: this.rt.texture }, b: { value: this.b1.texture }, a: { value: this.ao.texture }, dT: { value: this.rt.depthTexture }, n: { value: .1 }, f: { value: 900 }, foc: { value: 8 }, rng: { value: 6 }, dof: { value: 1 }, blo: { value: .35 }, expo: { value: 1 }, sat: { value: 1.12 }, con: { value: 1.05 }, vig: { value: .32 }, fade: { value: 1 }, res: { value: new THREE.Vector2(ow, oh) }, whip: { value: new THREE.Vector2() }, warm: { value: V(1.04, 1.0, .95) }, cool: { value: V(.95, .98, 1.08) } });
   }
   pass(m, rt) { this.q.material = m; this.r.setRenderTarget(rt); this.r.render(this.sc, this.cam); }
   render(scene, cam, g) {
@@ -327,6 +378,6 @@ export class Post {
     const w = this.b1.width, h = this.b1.height; this.blur.uniforms.t.value = this.rt.texture; this.blur.uniforms.d.value.set(1.1 / w, 0); this.pass(this.blur, this.b2); this.blur.uniforms.t.value = this.b2.texture; this.blur.uniforms.d.value.set(0, 1.1 / h); this.pass(this.blur, this.b1);
     if (g.sunDir && !wh) { const p = cam.position.clone().addScaledVector(g.sunDir, 600).project(cam); const R = this.rayM.uniforms; R.n.value = cam.near; R.f.value = cam.far; R.st.value = (g.shaft ?? .9) * .38 * clamp(1.15 - Math.hypot(p.x, p.y) * .4, 0, 1); R.uSun.value.set(p.x * .5 + .5, p.y * .5 + .5); this.pass(this.rayM, this.ray); }
     else { this.r.setRenderTarget(this.ray); this.r.clear(); }
-    F.n.value = cam.near; F.f.value = cam.far; F.foc.value = g.foc; F.rng.value = g.rng; F.dof.value = g.dof; F.expo.value = g.expo; F.sat.value = g.sat; F.grade.value = g.grade ?? 1; F.blo.value = g.blo; F.whip.value.set(...g.whip); F.vig.value = g.vig; F.fade.value = g.fade; F.warm.value.set(...g.warm); F.cool.value.set(...g.cool); this.pass(this.fin, null);
+    F.n.value = cam.near; F.f.value = cam.far; F.foc.value = g.foc; F.rng.value = g.rng; F.dof.value = g.dof; F.expo.value = g.expo; F.sat.value = g.sat; F.con.value = g.con ?? 1.05; F.grade.value = g.grade ?? 1; F.blo.value = g.blo; F.whip.value.set(...g.whip); F.vig.value = g.vig; F.fade.value = g.fade; F.warm.value.set(...g.warm); F.cool.value.set(...g.cool); this.pass(this.fin, null);
   }
 }

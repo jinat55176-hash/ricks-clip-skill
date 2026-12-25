@@ -28,6 +28,13 @@ function hull(seed, L, B, deckY, keelY, o = {}) {
   paint(b, (x, y) => y < -.9 ? C('#6d3128') : y < -.5 ? C('#20272d') : null);
   b.box(B * 2 - .3, .16, L * .93, o.deckCol ?? '#3b444c', { p: [0, deckY + .05, 0], uv: .55 });
   for (const s of [-1, 1]) b.box(.13, .5, L * .82, o.railCol ?? '#8b959d', { p: [s * (B - .12), deckY + .34, 0] });
+  // open stanchion railing above the bulwark — reads against the sea and gives the deck depth
+  const RC = o.railCol ?? '#93a0a8';
+  for (const s of [-1, 1]) {
+    for (let z = -L * .40; z <= L * .40; z += 2.6) b.cyl(.05, .055, 1.0, RC, { p: [s * (B - .16), deckY + 1.0, z], n: 6 });
+    b.box(.075, .075, L * .81, RC, { p: [s * (B - .16), deckY + 1.5, 0] });
+    b.box(.05, .05, L * .81, RC, { p: [s * (B - .16), deckY + 1.22, 0] });
+  }
   return { b, g };
 }
 const turret = (b, x, y, z, ry, col = '#808a92', big = 1) => {
@@ -42,9 +49,9 @@ const turret = (b, x, y, z, ry, col = '#808a92', big = 1) => {
 // ---------------------------------------------------------------- Bismarck
 export function bismarck() {
   const root = new THREE.Group();
-  const { b } = hull(911, 70, 6.4, 3.4, -2.2, { col: '#5b6670', wob: .015, deckCol: '#39424a' });
+  const { b } = hull(911, 70, 6.4, 3.4, -2.2, { col: '#5b6670', wob: .015, deckCol: '#7c8488' });
   const D = 3.4;                                   // deck height
-  b.box(6.9, .55, 38, '#4a545d', { p: [0, D + .2, 1], uv: .4 });        // armoured deck strake
+  b.box(6.9, .55, 38, '#6d7780', { p: [0, D + .2, 1], uv: .4 });        // armoured deck strake
   // --- four twin 38 cm turrets
   for (const [z, ry] of [[20.5, 0], [13.0, 0], [-16.0, PI], [-23.0, PI]]) {
     b.cyl(1.95, 2.05, .7, '#39424a', { p: [0, D + .35, z], n: 16 });
@@ -77,7 +84,7 @@ export function bismarck() {
   for (const sx of [-1, 1]) b.rbox(1.6, .6, 4.4, .22, '#b6b0a2', { p: [sx * 3.2, D + .7, -3] });
   b.cyl(.1, .12, 4.6, '#57626b', { p: [2.5, D + 2.6, -13.5], n: 6 });
   b.box(.13, .13, 5.6, '#57626b', { p: [2.5, D + 4.9, -15.8], r: [.45, 0, 0] });
-  root.add(b.mesh(mat({ vc: true, map: 'grunge', rough: .58, metal: .2 })));
+  root.add(b.mesh(mat({ vc: true, map: 'steel', rough: .52, metal: .34 })));
   root.userData.yOff = 0;
   return root;
 }
@@ -103,7 +110,7 @@ export function carrier() {
   b.box(3.4, .09, .09, '#5c666e', { p: [3.0, D + 12.6, 6.6] });
   for (const z of [-6, 2]) b.box(9.44, 1.5, 3.4, '#22282e', { p: [0, D + .55, z] });
   for (const [x, z, ry] of [[-1.4, -20, .2], [1.6, -26, -.15], [-1.0, -32, .35]]) plane(b, x, D + .72, z, ry);
-  root.add(b.mesh(mat({ vc: true, map: 'grunge', rough: .58, metal: .2 })));
+  root.add(b.mesh(mat({ vc: true, map: 'steel', rough: .52, metal: .34 })));
   root.userData.yOff = 0;
   return root;
 }

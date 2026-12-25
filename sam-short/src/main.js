@@ -2,7 +2,7 @@ import { THREE, Post, clamp, lerp, sm, noise1, V } from './engine.js';
 import WORDS from '../data/words.json';
 import { SHOTS, DUR, sets } from './story.js';
 import { overlay } from './overlay.js';
-const FPS = 40; let R, post, cam, W, H, out, og, tmp, tg;
+const FPS = 30; let R, post, cam, W, H, out, og, tmp, tg;
 window.init = async (scale = 1, k3 = 1) => {
   W = Math.round(1080 * scale / 4) * 4; H = Math.round(1920 * scale / 4) * 4; await Promise.all(['800 40px Montserrat', '900 40px Montserrat', '600 40px Oswald', '400 40px Slab', '400 40px Elite'].map(f => document.fonts.load(f)));
   const c = document.createElement('canvas'); c.width = W; c.height = H; R = new THREE.WebGLRenderer({ canvas: c, antialias: false, preserveDrawingBuffer: true }); R.setSize(W, H, false); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.NoToneMapping; R.outputColorSpace = THREE.LinearSRGBColorSpace; post = new Post(R, Math.round(W * k3 / 4) * 4, Math.round(H * k3 / 4) * 4, W, H);
@@ -16,7 +16,7 @@ function renderShot(s, t) {
   let whip = [0, 0]; const wo = s.whipOut && t > s.b - .15 ? sm(s.b - .15, s.b, t) : 0, wi = s.whipIn && t < s.a + .2 ? 1 - sm(s.a, s.a + .2, t) : 0;
   cam.fov = (c.f ?? 38) * (S.fk ?? 1); cam.up.set(c.roll ?? 0, 1, 0); cam.lookAt(look); if (wo) { cam.rotateY(-s.whipOut * wo * wo * .5); whip = [.32 * wo, 0]; } if (wi) { cam.rotateY(s.whipIn * wi * wi * .5); whip = [.32 * wi, 0]; } cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   const f = c.sh ?? c.l; S.focus(f[0], 0, f[2]); S.commit(cam, t, H); const P = S.P; if (!S.warm) { S.warm = 1; R.setRenderTarget(post.b1); R.render(S.scene, cam); } S.lights(t); const d = c.foc ?? cam.position.distanceTo(look);
-  post.render(S.scene, cam, { sunDir: S.dir, shaft: P.shaft ?? .9, grade: c.grade ?? 1, foc: d, rng: c.rng ?? Math.max(1.6, d * .55), dof: c.dof ?? .85, expo: P.expo * (c.ex ?? 1), sat: P.sat, blo: P.blo, warm: P.warm, cool: P.cool, vig: P.vig ?? .34, whip, fade: 1 }); return S;
+  post.render(S.scene, cam, { con: P.con ?? 1.05, sunDir: S.dir, shaft: P.shaft ?? .9, grade: c.grade ?? 1, foc: d, rng: c.rng ?? Math.max(1.6, d * .55), dof: c.dof ?? .85, expo: P.expo * (c.ex ?? 1), sat: P.sat, blo: P.blo, warm: P.warm, cool: P.cool, vig: P.vig ?? .34, whip, fade: 1 }); return S;
 }
 const D = 9 / FPS; // dissolve length
 window.render = f => {

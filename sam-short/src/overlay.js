@@ -8,9 +8,10 @@ export function overlay(g, W, H, t, s, WORDS) {
   const c = CH.find(c => t >= c.s - .04 && t < c.x);
   if (c) { // phrase captions under the faces, spoken word lit
     const k = lerp(.92, 1, eo((t - c.s + .04) / .09)), LH = 88, Y = 1436; g.translate(540, Y); g.scale(k, k); g.font = '800 70px Montserrat'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round'; const sp = g.measureText(' ').width;
-    const L = c.lines.map((ln, j) => { const ws = ln.map(q => g.measureText(q.t).width), tw = ws.reduce((a, b) => a + b, 0) + sp * (ln.length - 1); let x = -tw / 2; return ln.map((q, i) => { const o = { q, x, y: (j - (c.lines.length - 1) / 2) * LH }; x += ws[i] + sp; return o; }); }).flat(); if (!c.ok) { c.ok = 1; const m = Math.max(...L.map(o => -o.x)) * 2; if (m > 940) console.log('WIDE caption', Math.round(m), c.lines.map(l => l.map(q => q.t).join(' ')).join(' / ')); }
+    const L = c.lines.map((ln, j) => { const ws = ln.map(q => g.measureText(q.t).width), tw = ws.reduce((a, b) => a + b, 0) + sp * (ln.length - 1); let x = -tw / 2; return ln.map((q, i) => { const o = { q, x, y: (j - (c.lines.length - 1) / 2) * LH }; x += ws[i] + sp; return o; }); }).flat(); if (!c.ok) { c.ok = 1; const m = Math.max(...L.map(o => -o.x)) * 2; if (m > 940) { c.fit = Math.min(1, 940 / m); console.log('WIDE caption', Math.round(m), '-> fit', c.fit.toFixed(3)); } }
+    if (c.fit && c.fit < 1) g.scale(c.fit, c.fit);
     g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 16 * W / 1080; g.shadowOffsetY = 5 * W / 1080; g.strokeStyle = '#17120f'; g.lineWidth = 15; for (const o of L) g.strokeText(o.q.t, o.x, o.y); g.shadowColor = 'transparent';
-    for (const o of L) { g.fillStyle = t >= o.q.s - .04 && t < o.q.e + .06 ? '#ffd257' : '#fff'; g.fillText(o.q.t, o.x, o.y); }
+    for (const o of L) { g.fillStyle = '#ffffff'; g.fillText(o.q.t, o.x, o.y); }
   }
   g.restore();
 }

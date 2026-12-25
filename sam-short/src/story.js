@@ -1,9 +1,10 @@
 // Unsinkable Sam — shot list, sets, cameras.
 import { Set3, clamp, lerp, sm, L2 } from './base.js';
-import { THREE, Build, mat, lite, V, C, skyDome, Puffs, decal, canvas, tex, rng, lerp as L } from './engine.js';
+import { THREE, Build, mat, lite, V, C, skyDome, skyShader, Puffs, decal, canvas, tex, rng, lerp as L } from './engine.js';
 import { destroyer, ocean } from './sub.js';
 import { roomShell, glow } from './sets.js';
-import { bismarck, carrier, cat, plank, gibraltar } from './sam.js';
+import { bismarck, carrier, plank, gibraltar } from './sam.js';
+import { drawCat, blinkAt, CAT_SPEC } from './catface.js';
 import WORDS from '../data/words.json';
 
 const PI = Math.PI, TAU = PI * 2;
@@ -11,7 +12,7 @@ export const DUR = 90.2;
 const w = i => WORDS[i]?.s ?? 0;
 const e_ = i => WORDS[i]?.e ?? 0;
 const mv = (a, b, o = {}) => (u) => ({ p: [L(a.p[0], b.p[0], u), L(a.p[1], b.p[1], u), L(a.p[2], b.p[2], u)], l: [L(a.l[0], b.l[0], u), L(a.l[1], b.l[1], u), L(a.l[2], b.l[2], u)], f: L(a.f ?? 38, b.f ?? a.f ?? 38, u), ...o });
-const SKY = { top: '#1e4c86', mid: '#4d80ad', hor: '#a8c4d2', cloud: '#f3f1e8', cshade: '#6d88a4', n: 22, seed: 14, cy: .5 };
+const SKY = { top: '#0f2f68', mid: '#2f6da8', hor: '#79a6c6', cloud: '#f7f2e6', cshade: '#6b88a4', n: 22, seed: 14, cy: .5 };
 const SKY_G = { top: '#2570b0', mid: '#79aecf', hor: '#dfe3dc', cloud: '#fff8ea', cshade: '#a9b0ad', n: 16, seed: 21, cy: .52 };
 const SKY_D = { top: '#243a5e', mid: '#6d7f9c', hor: '#d8b394', cloud: '#f0e2d2', cshade: '#8a7f92', n: 20, seed: 31, cy: .5 };
 
@@ -24,18 +25,24 @@ const pill = (g, txt, k, y, s = 64) => {
 };
 const near = (t, a, d = .45) => clamp((t - a) / .18) * clamp((a + d - t) / .2);
 
+
+// pose builder for the ink cat card: feet (x,y,z), scale, stance + acting
+const CAT = (S, x, y, z, o = {}) => S.kit.set(x, y, z, {
+  pose: o.pose ?? 'sit', ph: o.ph ?? 0, blink: blinkAt(o.t ?? 0, o.seed ?? 0),
+  lx: o.lx ?? 0, ly: o.ly ?? 0, wet: o.wet ?? 0,
+}, { s: o.s ?? .20, flip: !!o.flip });
+
 // ------------------------------------------------------------------ Atlantic set
 class Atl extends Set3 {
-  constructor() { super('atl', 'sea', { R: 110 }); }
+  constructor() { super('atl', 'sea', { R: 110, fill: 1.12, sp: 4.2, expo: 1.07, sat: 1.24, blo: .28, fd: .0027, con: 1.06, gnd: '#6f8188' }); }
   build() {
-    this.add(skyDome(SKY));
-    this.sea = this.add(ocean({ deep: '#0b3044', shal: '#3b7f88' }));
+    this.sky = this.add(skyShader({ top: SKY.top, mid: SKY.mid, hor: SKY.hor, cloud: '#fff6e4', shade: '#6d88a6', sun: '#ffeec4', cov: .44, scl: 1.15, k: .88, sunD: this.dir.toArray() }));
+    this.sea = this.add(ocean({ deep: '#05202c', shal: '#2c6f7c' }));
     this.bis = this.prop(bismarck());
     this.des = this.prop(destroyer());
     this.car = this.prop(carrier());
     this.plk = this.prop(plank());
-    this.kit = this.prop(cat({ s: 1 }));
-    this.cat2 = this.prop(cat({ s: 1 }));
+    this.kit = this.actor(CAT_SPEC, { draw: drawCat, em: .04 });
     this.puff = new Puffs(700); this.drop = new Puffs(700, false, 'drop'); this.spark = new Puffs(40, true, 'spark');
     this.scene.add(this.puff.mesh, this.drop.mesh, this.spark.mesh);
     this.sail = [0, 1, 2, 3].map(i => this.actor(['sail', 'sail2', 'sail3', 'sail4'][i]));
@@ -52,7 +59,7 @@ class Atl extends Set3 {
 class Gib extends Set3 {
   constructor() { super('gib', 'gold', { R: 70 }); }
   build() {
-    this.add(skyDome(SKY_G));
+    this.sky = this.add(skyShader({ top: SKY_G.top, mid: SKY_G.mid, hor: SKY_G.hor, cloud: '#fffdf2', shade: '#9fb2bd', sun: '#fff6da', cov: .40, scl: 1.2, sunD: this.dir.toArray() }));
     this.sea = this.add(ocean({ deep: '#14586a', shal: '#4f9aa0' }));
     this.rock = this.add(gibraltar()); this.rock.position.set(-4, 0, -44); this.rock.scale.setScalar(1.25);
     const q = new Build();
@@ -71,7 +78,7 @@ class Gib extends Set3 {
     q.sph(.42, '#ffe9a8', { p: [17.5, 8.7, 6], n: 12 });
     this.add(q.mesh(mat({ vc: true, map: 'plaster', kind: 'lam' })));
     for (let i = 0; i < 5; i++) { const b = new Build(); b.cyl(.42, .52, 1.1, '#8a6a48', { p: [0, .55, 0], n: 12 }); const m = b.mesh(mat({ vc: true, map: 'wood' })); m.position.set(-8 + i * 4.6, 3.9, 24); this.add(m); }
-    this.kit = this.prop(cat({ s: 1 }));
+    this.kit = this.actor(CAT_SPEC, { draw: drawCat, em: .04 });
     this.puff = new Puffs(200); this.scene.add(this.puff.mesh);
   }
   reset() { super.reset(); this.puff.begin(); this.puff.end(); }
@@ -85,10 +92,14 @@ class Room extends Set3 {
     roomShell(S, { w: 9, d: 8, h: 4.6, wall: '#b9a58a', wains: '#4e3a2a', planks: 1, floor: ['#8a6a4a', '#6a4e36'], tile: .9 });
     // window with cold daylight
     const win = new Build();
-    win.box(3.2, 2.4, .16, '#2a2a2e', { p: [0, 2.9, -7.6] });
-    win.box(2.9, 2.1, .06, '#cfe4f0', { p: [0, 2.9, -7.6], em: '#cfe4f0', emi: .9 });
-    for (const x of [-1.05, 0, 1.05]) win.box(.08, 2.1, .1, '#2a2a2e', { p: [x, 2.9, -7.55] });
-    win.box(3.2, 2.4, .16, '#2a2a2e', { p: [0, 2.9, 7.6] });
+    win.box(3.1, 2.5, .1, '#3a322c', { p: [-.5, 2.85, -3.99] });                    // frame
+    win.box(2.8, 2.2, .07, '#cfe4f0', { p: [-.5, 2.85, -3.95], em: '#cfe4f0', emi: .85 });
+    for (const x of [-1.42, -.5, .42]) win.box(.09, 2.2, .08, '#3a322c', { p: [x, 2.85, -3.93] });
+    win.box(2.8, .09, .08, '#3a322c', { p: [-.5, 2.85, -3.93] });
+    win.box(3.35, .16, .38, '#b9a58a', { p: [-.5, 1.62, -3.86] });                   // sill
+    for (const s of [-1, 1]) win.rbox(.42, 2.7, .14, .05, '#7c4a3a', { p: [-.5 + s * 1.85, 2.9, -3.8] });
+    win.box(.7, .9, .08, '#4a3a2c', { p: [2.6, 2.5, -3.94] });                        // framed chart
+    win.box(.6, .8, .04, '#ded3bb', { p: [2.6, 2.5, -3.9] });
     this.add(win.mesh(lite ? mat({ vc: true, map: 'wood', kind: 'lam' }) : mat({})));
     // desk
     const d = new Build();
@@ -117,7 +128,7 @@ class Room extends Set3 {
     l.cyl(.34, .18, .34, '#3f6a52', { p: [-1.6, 2.56, 1.5], n: 16, r: [PI, 0, 0] });
     const lm = this.add(l.mesh(mat({ vc: true, map: 'grunge', rough: .4, metal: .3 }))); lm.position.x = 2.1;
     this.glow = glow(S, .5, 2.42, 1.5, 2.6, '#ffd08a', .5);
-    this.kit = this.prop(cat({ s: 1 }));
+    this.kit = this.actor(CAT_SPEC, { draw: drawCat, em: .04 });
     this.old = this.actor('fdr');
     this.officer = this.actor('capt');
   }
@@ -138,22 +149,19 @@ export const SHOTS = [
       S.puff.end();
     },
     hud(g, t) { pill(g, 'MAY 1941', near(t, w(0), 3.4), 300, 62); },
-    cam: (u) => ({ p: [70 - u * 6, 34 - u * 3, -24 - u * 3], l: [0, 5, -70], f: 32, dof: .35, hand: .02 }) },
+    cam: (u) => ({ p: [40 - u * 4, 15.5, -22 - u * 2], l: [0, 6.4, -66], f: 52, dof: .3, hand: .022 }) },
 
   // 2 — the cat on deck
   { name: 'deck', a: 7.30, b: 14.27, set: 'atl',
     act(S, t, u) {
       S.place(S.bis, 0, 0, -70, .06, { roll: .02 });
       S.sea_(0, -70, .06, { foam: .5, wake: .8 });
-      S.kit.visible = true;
-      const K = S.kit;
-      K.position.set(0.25, 3.42, -70 + 26); K.rotation.set(0, -.45, 0);
-      K.userData.tail.rotation.z = Math.sin(t * 2.6) * .35; K.userData.tail.rotation.x = Math.sin(t * 1.7) * .25;
-      K.userData.ears.forEach(([x, y, z], i) => { });
-      K.updateMatrixWorld(true);
+      const cx = 2.15 + Math.sin(t * .45) * .38;
+      CAT(S, cx, 3.42, -45.2 + Math.cos(t * .45) * .3, { pose: 'walk', ph: t * 1.35, t, s: .30, lx: Math.sin(t * .5) * .6 });
+      S.sail[0].set(2.55, 3.42, -50.2, { lean: -.05, turn: -.4, eyes: { o: .7 }, mouth: 'rest' }, { fill: .02, s: .55 });
     },
     hud(g, t) { pill(g, '2,200 MEN', near(t, w(16), 2.0), 300, 58); },
-    cam: mv({ p: [1.9, 5.1, -37.8], l: [0.25, 3.95, -44.0], f: 34 }, { p: [1.6, 5.0, -38.4], l: [0.25, 3.9, -44.0], f: 34 }, { dof: .55, hand: .012 }) },
+    cam: mv({ p: [-2.35, 3.92, -42.9], l: [2.1, 4.05, -45.3], f: 54 }, { p: [-2.25, 3.88, -43.4], l: [2.15, 4.02, -45.3], f: 54 }, { dof: .45, hand: .01 }) },
 
   // 3 — the battle
   { name: 'battle', a: 14.27, b: 20.17, set: 'atl',
@@ -161,20 +169,13 @@ export const SHOTS = [
       const k = t - 14.27;
       S.place(S.bis, -6, 0, -52, .1, { roll: .05 + Math.sin(t * .8) * .02 });
       S.sea_(-6, -52, .1, { foam: .8, wake: 1 });
-      S.puff.begin(); S.drop.begin();
-      for (let i = 0; i < 90; i++) {                       // shell splashes around her
-        const j = i % 9, a = j / 9 * TAU, r0 = 12 + (i % 5) * 3;
-        const x = -6 + Math.cos(a) * r0, z = -52 + Math.sin(a) * r0;
-        const ph = (t * .8 + i * .37) % 1; if (ph < .55) {
-          S.drop.put(x, 1.2 + ph * 7, z, .8 + ph * 2.4, '#eef7fb', (1 - ph / .55) * .9, 0, 1.3);
-          if (ph > .5) S.puff.put(x, 1.5 + ph * 4, z, 1.6 + ph * 2, '#c9d2d8', (ph - .5) * .7, a);
-        }
-      }
-      for (let i = 0; i < 24; i++) { const p = (t * .3 + i / 24) % 1; S.puff.put(-6 + 6 * Math.cos(i) + p * 4, 8 + p * 9, -52 + 5 * Math.sin(i * 1.7) - p * 6, 5 + p * 9, i % 3 ? '#4a4c52' : '#7a7c82', .3 * (1 - p), i); }
-      S.puff.end(); S.drop.end();
+      S.puff.begin(); S.spark.begin();
+      for (let i = 0; i < 12; i++) { const p = (t * .22 + i / 12) % 1; const j = i % 3; S.puff.put(-6.4 + j * 1.1 + p * 2.6, 9 + p * 11, -52 + (i % 4 - 1.5) * 1.6, 4.4 + p * 7, i % 2 ? '#3d4048' : '#54565e', .5 * (1 - p) * Math.min(1, .3 + p * 3), i * .7); }
+      for (let i = 0; i < 16; i++) { const q = (t * 1.5 + i / 16) % 1; S.spark.put(-6 + Math.cos(i * 2.4) * .8, 4.6 + q * 2.2, -51 + Math.sin(i * 2.4) * .9, .55 + q * .8, i % 3 ? '#ff8f3c' : '#ffd9a0', .85 * (1 - q) * (1 - q), i); }
+      S.puff.end(); S.spark.end();
     },
     hud(g, t) { pill(g, '27 MAY 1941', near(t, w(26), 2.4), 300, 58); },
-    cam: (u, t) => ({ p: [42 - u * 5, 16, -10 + u * 4], l: [-6, 8, -55], f: 33, dof: .4, hand: .02, shake: .022 * Math.max(0, Math.sin(t * 9)) * (1 - u) }) },
+    cam: (u, t) => ({ p: [28 - u * 4, 10.5, -20 + u * 3], l: [-6, 7.2, -53], f: 40, dof: .45, hand: .02, shake: .022 * Math.max(0, Math.sin(t * 9)) * (1 - u) }) },
 
   // 4 — she goes down
   { name: 'sink', a: 20.17, b: 26.40, set: 'atl',
@@ -195,12 +196,9 @@ export const SHOTS = [
       const y = Math.sin(t * 1.1) * .09;
       S.sea_(3, 10, 0, { foam: .0, wake: 0 });
       S.plk.visible = true; S.plk.position.set(3, .12 + y, 10); S.plk.rotation.set(0, .2 + Math.sin(t * .5) * .05, Math.sin(t * .9) * .04); S.plk.updateMatrixWorld(true);
-      S.kit.visible = true; const K = S.kit;
-      K.position.set(3.1, .28 + y, 10.1); K.rotation.set(0, .72, 0); K.scale.setScalar(1);
-      K.userData.tail.rotation.z = Math.sin(t * 1.4) * .18;
-      K.updateMatrixWorld(true);
+      CAT(S, 3.05, .26 + y, 10.15, { pose: 'sit', t, s: .205, wet: 1, lx: Math.sin(t * .7) * .5, ly: -.3, seed: 1 });
       S.drop.begin();
-      for (let i = 0; i < 16; i++) { const p = (t * .5 + i / 16) % 1; S.drop.put(3 + Math.cos(i * 2.1) * 1.6, .1 + p * .1, 10 + Math.sin(i * 1.7) * 1.6, .12 + p * .1, '#eef8fa', .3 * (1 - p), 0, 1.6); }
+      for (let i = 0; i < 10; i++) { const p = (t * .45 + i / 10) % 1; S.drop.put(3 + Math.cos(i * 2.1) * 1.15, .02, 10 + Math.sin(i * 1.7) * 1.15, .07 + p * .05, '#dceff6', .16 * (1 - p), i, 2.2); }
       S.drop.end();
     },
     hud(g, t) { pill(g, 'HMS COSSACK', near(t, w(50), 2.4), 300, 58); },
@@ -226,10 +224,7 @@ export const SHOTS = [
   // 7 — Gibraltar, and a new name
   { name: 'gib', a: 37.40, b: 43.20, set: 'gib',
     act(S, t, u) {
-      S.kit.visible = true; const K = S.kit;
-      K.position.set(0.5, 3.92, 31.5); K.rotation.set(0, .18, 0);
-      K.userData.tail.rotation.z = Math.sin(t * 1.9) * .3;
-      K.updateMatrixWorld(true);
+      CAT(S, 0.5, 3.92, 31.5, { pose: 'sit', t, s: .235, wet: .5, lx: .3, ly: .1, seed: 2 });
     },
     hud(g, t) { pill(g, 'UNSINKABLE SAM', near(t, w(97), 2.4), 300, 60); },
     cam: mv({ p: [2.3, 5.15, 37.2], l: [0.55, 4.35, 31.6], f: 34 }, { p: [2.6, 5.05, 36.3], l: [0.6, 4.32, 31.6], f: 34 }, { dof: .45, hand: .014 }) },
@@ -253,13 +248,14 @@ export const SHOTS = [
       S.puff.begin(); S.drop.begin();
       if (k > .9) {
         const p = clamp((k - .9) / 3);
-        for (let i = 0; i < 70; i++) { const a = i / 70 * TAU; S.drop.put(-2 + Math.cos(a) * (2 + p * 6), 1 + p * 9 * (.6 + .4 * Math.sin(i)), -38 + Math.sin(a) * (2 + p * 6), 1 + p * 2.4, '#f0f8fc', (1 - p) * .85, 0, 1.4); }
+        for (let i = 0; i < 20; i++) { const q = (t * 1.6 + i / 20) % 1; S.spark.put(-2 + Math.cos(i * 2.4) * (1 + q * 2.4), 1.6 + q * 3.4, -38 + Math.sin(i * 2.4) * (1 + q * 2.4), .5 + q * .9, i % 3 ? '#ff9a48' : '#ffe6bc', .8 * (1 - q) * (1 - q) * (1 - p * .4), i); }
+        for (let i = 0; i < 8; i++) { const q = (t * .5 + i / 8) % 1; S.puff.put(-2 + Math.cos(i * 2.1) * 1.4, 2.4 + q * 5, -38 + Math.sin(i * 2.1) * 1.4, 1.6 + q * 2.4, '#4a4c52', .34 * (1 - q), i); }
         for (let i = 0; i < 26; i++) { const q = (t * .2 + i / 26) % 1; S.puff.put(-2 + (i - 13) * .5, 8 + q * 10, -38 + (i % 4), 3 + q * 5, '#4a4c52', .3 * (1 - q), i); }
       }
       S.puff.end(); S.drop.end();
     },
     hud(g, t) { pill(g, 'U-81', near(t, 50.6, 2.0), 300, 58); },
-    cam: (u, t) => ({ p: [74 - u * 8, 24 + u * 6, -46 + u * 4], l: [-2, 5, -38], f: 31, dof: .4, hand: .02, shake: .022 * (t > 49.8 && t < 50.6 ? 1 : 0) }) },
+    cam: (u, t) => ({ p: [66 - u * 7, 20 + u * 5, -47 + u * 3], l: [-2, 4.6, -38], f: 34, dof: .42, hand: .02, shake: .022 * (t > 49.8 && t < 50.6 ? 1 : 0) }) },
 
   // 10 — in the water again
   { name: 'plank2', a: 55.20, b: 60.60, set: 'atl',
@@ -267,10 +263,7 @@ export const SHOTS = [
       const y = Math.sin(t * 1.3 + 1) * .1;
       S.sea_(1, 8, 0, { foam: .0, wake: 0 });
       S.plk.visible = true; S.plk.position.set(1, .12 + y, 8); S.plk.rotation.set(0, -.4 + Math.sin(t * .6) * .06, Math.sin(t * 1.1) * .05); S.plk.updateMatrixWorld(true);
-      S.kit.visible = true; const K = S.kit;
-      K.position.set(1.05, .3 + y, 8.1); K.rotation.set(0, .1, 0);
-      K.userData.tail.rotation.z = Math.sin(t * 2.2) * .2;
-      K.updateMatrixWorld(true);
+      CAT(S, 1.05, .28 + y, 8.1, { pose: 'sit', t, s: .185, wet: 1, lx: -.4, ly: -.2, seed: 3 });
       S.drop.begin();
       for (let i = 0; i < 20; i++) { const p = (t * .6 + i / 20) % 1; S.drop.put(1 + Math.cos(i * 2.1) * 1.9, .1 + p * .08, 8 + Math.sin(i * 1.7) * 1.9, .1 + p * .12, '#eef8fa', .32 * (1 - p), 0, 1.7); }
       S.drop.end();
@@ -281,22 +274,16 @@ export const SHOTS = [
   // 11 — no more ships: office, three files on the desk
   { name: 'office', a: 60.60, b: 68.80, set: 'room',
     act(S, t, u) {
-      S.kit.visible = true; const K = S.kit;
-      K.position.set(1.6, 1.62, 2.45); K.rotation.set(0, .12, 0); K.scale.setScalar(1.15);
-      K.userData.tail.rotation.z = Math.sin(t * 1.6) * .3;
-      K.updateMatrixWorld(true);
+      CAT(S, 1.62, 1.61, 2.45, { pose: 'sit', t, s: .24, lx: -.5, ly: -.15, seed: 4 });
       S.officer.root.visible = true; S.officer.set(.35, 0, 3.15, { L: [-58, -96], R: [-46, -84], turn: .32, eyes: { o: .9, px: -.2 }, brow: { r: 3 }, mouth: 'rest', lean: .04 });
     },
     hud(g, t) { pill(g, 'THREE SHIPS', near(t, w(137), 2.2), 300, 58); },
-    cam: mv({ p: [1.95, 2.15, 6.1], l: [1.68, 1.68, 2.35], f: 38 }, { p: [2.2, 2.05, 5.6], l: [1.68, 1.64, 2.35], f: 38 }, { dof: .5, hand: .012 }) },
+    cam: mv({ p: [2.3, 2.65, 6.7], l: [1.45, 1.62, 2.2], f: 35 }, { p: [2.55, 2.5, 6.1], l: [1.45, 1.58, 2.2], f: 35 }, { dof: .5, hand: .012 }) },
 
   // 12 — Belfast, 1955
   { name: 'belfast', a: 68.80, b: 76.00, set: 'room',
     act(S, t, u) {
-      S.kit.visible = true; const K = S.kit;
-      K.position.set(-.1, .66, 1.45); K.rotation.set(0, -.34, 0); K.scale.setScalar(1.06);
-      const br = Math.sin(t * .8);
-      K.userData.tail.rotation.z = .5 + br * .06; K.updateMatrixWorld(true);
+      CAT(S, -.02, .99, 1.52, { pose: 'sit', t, s: .24, lx: -.25, ly: -.45, seed: 5 });
       S.old.root.visible = false;
     },
     hud(g, t) { pill(g, 'BELFAST · 1955', near(t, w(172), 2.6), 300, 56); },
@@ -309,7 +296,7 @@ export const SHOTS = [
       S.officer.root.visible = false; S.old.root.visible = false;
     },
     hud(g, t) { pill(g, 'NOT PROVEN', near(t, w(185), 2.0), 300, 58); },
-    cam: mv({ p: [1.5, 2.6, 4.9], l: [1.16, 1.9, 2.62], f: 36 }, { p: [1.62, 2.5, 4.5], l: [1.16, 1.88, 2.62], f: 36 }, { dof: .62, hand: .008 }) },
+    cam: mv({ p: [1.15, 2.72, 5.5], l: [1.3, 1.85, 2.6], f: 35 }, { p: [1.28, 2.6, 5.05], l: [1.3, 1.83, 2.6], f: 35 }, { dof: .6, hand: .008 }) },
 
   // 14 — dawn, and the line
   { name: 'end', a: 82.00, b: DUR, set: 'atl',
@@ -318,9 +305,7 @@ export const SHOTS = [
       S.place(S.des, 30, 0, -16, 2.35, { roll: .02 });
       S.sea_(30, -16, 2.35, { foam: .5, wake: .6 });
       S.plk.visible = true; S.plk.position.set(2, .12 + y, 6); S.plk.rotation.set(0, .1, 0); S.plk.updateMatrixWorld(true);
-      S.kit.visible = true; const K = S.kit;
-      K.position.set(2, .3 + y, 6.05); K.rotation.set(0, .26, 0);
-      K.userData.tail.rotation.z = Math.sin(t * 1.2) * .2; K.updateMatrixWorld(true);
+      CAT(S, 2, .28 + y, 6.05, { pose: 'sit', t, s: .19, wet: .3, lx: .1, ly: .2, seed: 6 });
     },
     hud(g, t) { pill(g, '0 LOST · 3 SHIPS', near(t, 86.4, 1.4), 300, 56); },
     cam: mv({ p: [3.5, 1.15, 10.6], l: [2.0, .62, 6.0], f: 45 }, { p: [3.2, 1.05, 9.9], l: [2.0, .6, 6.0], f: 45 }, { dof: .5, hand: .014 }) },
