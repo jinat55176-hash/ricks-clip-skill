@@ -134,11 +134,11 @@ export const SHOTS = [
       S.place(S.bis, 0, 0, -70, .06, { roll: .02 });
       S.sea_(0, -70, .06, { foam: .55, wake: .9 });
       S.puff.begin();
-      for (let i = 0; i < 26; i++) { const p = (t * .12 + i / 26) % 1; S.puff.put(-26 + i * 2.1, 1.6 + p * 5, -60 + (i % 3) * 9, 6 + p * 7, '#d3dae0', .13 * (1 - p), 0); }
+      for (let i = 0; i < 40; i++) { const p = (t * .10 + i / 40) % 1; S.puff.put(-34 + i * 1.9, 2.2 + p * 6, -102 + (i % 4) * 8, 7 + p * 8, '#dbe2e6', .12 * (1 - p), 0); }
       S.puff.end();
     },
     hud(g, t) { pill(g, 'MAY 1941', near(t, w(0), 3.4), 300, 62); },
-    cam: (u) => ({ p: [78 - u * 4, 56 - u * 4, -18 - u * 6], l: [-1, 3, -84], f: 31, dof: .35, hand: .02 }) },
+    cam: (u) => ({ p: [70 - u * 6, 34 - u * 3, -24 - u * 3], l: [0, 5, -70], f: 32, dof: .35, hand: .02 }) },
 
   // 2 — the cat on deck
   { name: 'deck', a: 7.30, b: 14.27, set: 'atl',
