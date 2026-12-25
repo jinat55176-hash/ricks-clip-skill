@@ -14,7 +14,7 @@ export const PRE = {
 export class Set3 {
   constructor(name, pre, o = {}) {
     this.name = name; this.P = { ...PRE[pre], ...o }; CFG.pt = this.P.pt ?? 0; this.pt = []; const P = this.P, s = this.scene = new THREE.Scene(); s.fog = new THREE.FogExp2(P.fog, P.fd); s.background = C(P.fog);
-    const sun = this.sun = new THREE.DirectionalLight(P.sun, P.sp); this.dir = V(...P.dir).normalize(); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const c = sun.shadow.camera; const R = this.R = o.R ?? 13; c.left = -R; c.right = R; c.top = R; c.bottom = -R; c.near = 1; c.far = 90; sun.shadow.bias = -.0004; sun.shadow.normalBias = .035; sun.shadow.radius = 3; s.add(sun, sun.target); 
+    const sun = this.sun = new THREE.DirectionalLight(P.sun, P.sp); this.dir = V(...P.dir).normalize(); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); const c = sun.shadow.camera; const R = this.R = o.R ?? 13; c.left = -R; c.right = R; c.top = R; c.bottom = -R; c.near = 1; c.far = 90; sun.shadow.bias = -.0004; sun.shadow.normalBias = .09; sun.shadow.radius = 3.5; s.add(sun, sun.target); 
     this.actors = []; this.props = []; this.build(); }
   build() { }
   actor(spec, o) { const a = new Actor(spec, o); this.actors.push(a); this.scene.add(a.root); return a; }

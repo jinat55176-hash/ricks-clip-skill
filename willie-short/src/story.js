@@ -131,13 +131,13 @@ export const SHOTS = [
   { name: 'fire12', a: w(58), b: w(65), set: 'deck',
     act(S, t, u) {
       const p1 = sm(w(58), w(59), t), p2 = sm(w(61), w(62), t), pull = Math.max(p1, p2);
-      S.ens.set(-1.6, 0, 3.5, { L: [-60, -105], R: L2([48, -175], [95, -130], pull), turn: .2, eyes: { o: .95, px: .35 }, brow: { a: p2 > .5 ? -.3 : .1, r: 4 }, mouth: p2 > .5 ? 'frown' : 'AA', mo: .6, lean: .05, armsTop: 1, top: g => { g.beginPath(); g.arc(0, -112, 7, 0, 7); g.fillStyle = '#d9a441'; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); } });
-      S.crew[0].set(4.2, 0, 2.6, { L: [-55, -110], R: L2([55, -110], [95, -150], pull), turn: -.5, eyes: { o: .7, px: .5 }, mouth: pull > .6 ? 'OO' : 'AA', mo: .7, lean: .12 * pull, armsTop: 1 });
-      S.crew[1].set(3.0, 0, 4.6, { L: [-50, -100], R: [50, -100], turn: -.35, eyes: { o: .6, px: .4 }, mouth: 'rest', brow: { a: p2 > .5 ? -.25 : 0, r: 2 } });
+      S.ens.set(-5.4, 0, 4.2, { L: [-60, -105], R: L2([48, -175], [95, -130], pull), turn: .45, eyes: { o: .95, px: .35 }, brow: { a: p2 > .5 ? -.3 : .1, r: 4 }, mouth: p2 > .5 ? 'frown' : 'AA', mo: .6, lean: .05, armsTop: 1, top: g => { g.beginPath(); g.arc(0, -112, 7, 0, 7); g.fillStyle = '#d9a441'; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); } });
+      S.crew[0].set(-3.6, 0, 6.4, { L: [-55, -110], R: L2([55, -110], [95, -150], pull), turn: .35, eyes: { o: .7, px: .5 }, mouth: pull > .6 ? 'OO' : 'AA', mo: .7, lean: .12 * pull, armsTop: 1 });
+      S.crew[1].set(-1.4, 0, 8.6, { L: [-50, -100], R: [50, -100], turn: .2, eyes: { o: .6, px: .4 }, mouth: 'rest', brow: { a: p2 > .5 ? -.25 : 0, r: 2 } });
       S.crate.visible = true; S.crate.position.set(-3.6, 0, 1.2); S.crate.rotation.y = .3;
     },
     hud(g, t) { lab(g, t, w(58), 'FIRE ONE', { y: 300, s: 76 }); lab(g, t, w(61), 'FIRE TWO', { y: 430, s: 76 }); },
-    cam: mv({ p: [.6, 2.4, 16], l: [1.3, 1.5, 4], f: 36 }, { p: [.2, 2.3, 15], l: [1.5, 1.45, 4], f: 36 }, { dof: .45 }) },
+    cam: mv({ p: [-2.2, 3.1, 15.0], l: [4.0, 1.9, 2.2], f: 38 }, { p: [-2.5, 3.0, 14.2], l: [4.0, 1.85, 2.2], f: 38 }, { dof: .45 }) },
   { name: 'fire3', a: w(65), b: w(72), set: 'deck', whipIn: 1,
     act(S, t, u) {
       const k = t - (w(65) + .25);
@@ -155,15 +155,15 @@ export const SHOTS = [
           S.puff.put(m[0] + .8 + k * 3, m[1], m[2], 1.2 + k * 4, '#e8e2d4', .75 * f);
           for (let i = 0; i < 30; i++) S.spark.put(m[0] + k * 14 * (.5 + R1(i)), m[1] + (R1(i + 3) - .5) * 1.2, m[2] + (R1(i + 7) - .5) * 1.2, .4 + R1(i + 9) * .6, '#ffd257', f);
         }
-        const tx = 11.6 + Math.min(k, .95) * 16, ty = 2.5 - Math.max(0, k - .15) * (k - .15) * 9;
+        const tx = 8.2 + Math.min(k, .95) * 19, ty = 2.5 - Math.max(0, k - .15) * (k - .15) * 9;
         if (ty > -1.9 && k < .86) { S.torp.visible = true; S.torp.position.set(tx, ty, 2); S.torp.rotation.set(0, Math.PI / 2, Math.min(.5, k * .8)); S.torp.userData.p.rotation.z = t * 30; } else S.torp.visible = false;
         const hit = k - .857;
-        if (hit > 0) { gush(S, 25.3, -1.9, 2, hit, 0, { n: 420, h: 4.2, s: 1.5, sp: 1.2 }); if (hit > .15) S.torp.visible = false; }
+        if (hit > 0) { gush(S, 26.4, -1.9, 2.2, hit, 0, { n: 420, h: 4.2, s: 1.5, sp: 1.2 }); if (hit > .15) S.torp.visible = false; }
         pe(S.spark, S.puff, S.drop);
       }
     },
     hud() {},
-    cam: (u, t) => { const k = Math.max(0, t - (w(65) + .25)); const sh = k > 0 && k < .6 ? (1 - k / .6) * .05 : 0; return { p: [13.2, 5.0, 6.4], l: [31, 1.2, 2.2], f: 32, dof: .45, shake: sh, hand: .008 }; } },
+    cam: (u, t) => { const k = Math.max(0, t - (w(65) + .25)); const sh = k > 0 && k < .6 ? (1 - k / .6) * .05 : 0; return { p: [0.2, 2.7, 1.0], l: [22, 2.3, 2.2], f: 40, dof: .4, shake: sh, hand: .008 }; } },
   // ---------------------------------------------------------------- 5. the run
   { name: 'run', a: w(72), b: w(83), set: 'sea', diss: 1,
     act(S, t, u) {

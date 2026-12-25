@@ -41,6 +41,13 @@ export function destroyer() {
     const keel = -1.55 + (t < .07 ? (0.07 - t) / .07 * 1.1 : 0) + (t > .94 ? (t - .94) / .06 * .8 : 0);
     return { x: 0, y: (deck + keel) / 2, z, w, h: (deck - keel) / 2, e: 1.5 + t * 1.2 };
   }, 22);
+  { const P = hull.attributes.position, N = hull.attributes.normal, r2 = rng(4471);
+    for (let i = 0; i < P.count; i++) {
+      const x = P.getX(i), y = P.getY(i), z = P.getZ(i);
+      const d = .016 * (Math.sin(z * 2.1 + y * 3.7) * Math.sin(x * 4.3 + z * 1.3) + .6 * Math.sin(z * 6.7 - y * 2.2));
+      P.setXYZ(i, x + N.getX(i) * d, y + N.getY(i) * d, z + N.getZ(i) * d);
+    }
+    hull.computeVertexNormals(); }
   b.add(hull, '#78858f');
   paint(b, (x, y) => y < -.02 ? C('#5e2b24') : null);
   b.box(5.9, .14, 56, '#39434b', { p: [0, 2.06, -1.5], uv: .5 });
@@ -200,17 +207,41 @@ export function ocean(cols) {
     fragmentShader: `uniform float uT,uA,uF,uW,fogD;uniform vec3 sunD,sunC,fogC,envS,envH,dp,sh;uniform vec4 uS;uniform sampler2D map;varying vec3 w;varying float h;
     float tx(vec2 p){return texture2D(map,p).r;}
     void main(){vec2 p=w.xz;vec2 d=vec2(0.);${D}d*=uA;float ds=length(cameraPosition-w);float a=tx(p*.045+vec2(uT*.018,uT*.011)),b=tx(p.yx*.10-vec2(uT*.024,-uT*.015)),c2=tx(p*.31+vec2(-uT*.05,uT*.03));
-    d+=(vec2(a,b)-.54)*.95+(vec2(c2,a)-.54)*.42*exp(-ds*.03);d*=mix(1.,.35,smoothstep(30.,220.,ds));vec3 N=normalize(vec3(-d.x,1.,-d.y)),E=normalize(cameraPosition-w),r=reflect(-E,N);r.y=abs(r.y);
+    d+=(vec2(a,b)-.54)*.85+(vec2(c2,a)-.54)*.36*exp(-ds*.03);
+    d+=vec2(sin(p.x*.63+uT*.55)+sin(p.y*.41-uT*.72),cos(p.y*.57+uT*.61)+sin(p.x*.37+uT*.44))*.0085;
+    d+=vec2(sin(p.x*1.7-uT*1.3),cos(p.y*1.9+uT*1.1))*.0045*exp(-ds*.02);d*=mix(1.,.35,smoothstep(30.,220.,ds));vec3 N=normalize(vec3(-d.x,1.,-d.y)),E=normalize(cameraPosition-w),r=reflect(-E,N);r.y=abs(r.y);
     float fr=.03+.97*pow(1.-max(dot(N,E),0.),5.);vec3 sky=mix(envH*.95,envS*1.05,smoothstep(.02,.55,r.y));vec3 col=mix(dp,sh,clamp(h*.55+.35+d.x*.3,0.,1.));col=mix(col,sky,clamp(fr*1.05,0.,.9));
-    float s=max(dot(r,sunD),0.);col+=sunC*(pow(s,340.)*7.+pow(s,48.)*.42);
+    float s=max(dot(r,sunD),0.);col+=sunC*(pow(s,340.)*3.2+pow(s,48.)*.26);
     vec2 q=p-uS.xy;q=vec2(uS.z*q.x-uS.w*q.y,uS.w*q.x+uS.z*q.y);float kz=q.y/34.;float hw=2.3*pow(max(0.,1.-pow(abs(kz),2.6)),.7);float e=abs(q.x)-hw;float nz=tx(p*.17+uT*.03)*.6+tx(p*.43-uT*.05)*.55;
     float f=uF*(1.-smoothstep(0.,2.2,e))*step(abs(kz),1.02);float wk=uF*uW*(1.-smoothstep(1.5,3.5+max(0.,-kz-.9)*10.,abs(q.x)))*smoothstep(-.6,-1.,kz)*exp(min(0.,kz+1.)*.5);
-    f=max(f,wk);f=max(f,smoothstep(.52,.95,h)*.75);f*=smoothstep(.42,.72,nz+f*.35);col=mix(col,vec3(.80,.86,.88)*(sunC*.55+.28),clamp(f,0.,.92));
+    f=max(f,wk);f=max(f,smoothstep(.50,.93,h)*.72);f*=smoothstep(.42,.72,nz+f*.35);f*=mix(1.,smoothstep(.15,.75,tx(p*.09+vec2(uT*.06,-uT*.04))+.15),.55);col=mix(col,vec3(.80,.86,.88)*(sunC*.55+.28),clamp(f,0.,.92));
     float z=ds*fogD;col=mix(fogC,col,exp(-z*z));gl_FragColor=vec4(col,1.);}` });
   const x = new THREE.Mesh(g, m); x.frustumCulled = false; x.userData.u = U; return x;
 }
 function coast(S, z, col, seed, h, x0 = 0) { const r = rng(seed), b = new Build(), pts = [[-170, -2]]; let y = h * .5; for (let i = 0; i <= 40; i++) { y = clamp(y + (r() - .48) * h * .34, h * .25, h); pts.push([-160 + i * 8, y]); } pts.push([170, -2]); b.ext(pts, 3, col, { p: [x0, 0, z], bev: .1 }); S.add(b.mesh(mat({ vc: true, map: 'grunge', kind: 'lam' }), false)); }
 
+// ---- instanced foliage (one geometry, many transforms = cheap detail)
+function instanced(geo, material, spots, seed) {
+  const r2 = rng(seed), m = new THREE.InstancedMesh(geo, material, spots.length), o = new THREE.Object3D();
+  spots.forEach(([x, y, z, s = 1, ry = 0], i) => { o.position.set(x, y, z); o.rotation.set(0, ry + (r2() - .5) * .7, 0); o.scale.setScalar(s * (.85 + r2() * .3)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
+  m.instanceMatrix.needsUpdate = true; m.castShadow = true; m.receiveShadow = true; return m;
+}
+export function palms(spots) {
+  const b = new Build();
+  b.cyl(.13, .24, 4.4, '#6d5c44', { p: [0, 2.2, 0], n: 7 });
+  b.lathe([[.2, 0], [.34, .18], [.26, .34]], '#5c6b3c', { p: [0, 4.35, 0], n: 9 });
+  for (let i = 0; i < 9; i++) {
+    const a = i / 9 * 6.283;
+    b.ext([[0, 0], [1.75, .42], [2.35, .02], [.18, -.28]], .06, i % 2 ? '#4b7a3c' : '#3f6a34', { p: [0, 4.4, 0], r: [0, a, 0], bev: .01 });
+  }
+  const m = b.mesh(mat({ vc: true, map: 'grass', kind: 'lam' }));
+  return instanced(m.geometry, m.material, spots, 91);
+}
+export function tufts(spots) {
+  const b = new Build(), g = mat({ vc: true, map: 'grass', kind: 'lam' });
+  for (let i = 0; i < 3; i++) b.ext([[-.28, 0], [0, .55], [.28, 0]], .02, i % 2 ? '#5b7a42' : '#4a6b38', { r: [0, i * 1.05, 0] });
+  const m = b.mesh(g); return instanced(m.geometry, m.material, spots, 311);
+}
 const SKY_D = { top: '#2f62a0', mid: '#5f93bd', hor: '#c6dae0', cloud: '#f6f3ea', cshade: '#7d97b2', n: 20, seed: 11, cy: .5 };
 const SKY_K = { top: '#2c3a78', mid: '#7d6098', hor: '#ffa866', cloud: '#ffe6c4', cshade: '#a5688a', n: 38, seed: 9, cy: .5 };
 
@@ -268,6 +299,10 @@ export class Harbor extends Set3 {
     q.cyl(.5, .7, 12, '#c9a23a', { p: [-27, 10, 30], n: 10 });
     q.box(.7, .7, 16, '#c9a23a', { p: [-24.8, 16, 36], r: [.35, 0, 0] });
     this.add(q.mesh(mat({ vc: true, map: 'grunge', kind: 'lam' })));
+    { const ps = []; for (let i = 0; i < 9; i++) ps.push([-21.6 + (i % 2) * .9, 3.9, -46 + i * 11.5, .8 + (i % 3) * .12, i * 1.7]);
+      for (let i = 0; i < 6; i++) ps.push([-28 + (i % 3) * 2.2, 9.0, -14 + i * 6.5, .75, i * 2.1]);
+      this.add(palms(ps)); }
+    { const ts = []; for (let i = 0; i < 260; i++) ts.push([-16.9 + (i % 3) * .12 - (i % 7) * .05, 4.0, -52 + (i * 37 % 104), .8 + (i % 5) * .07, i]); this.add(tufts(ts)); }
     coast(this, -210, '#6f8a86', 7, 15);
     coast(this, -185, '#55735f', 12, 9, 30);
     this.sis = this.prop(destroyer());
@@ -296,7 +331,7 @@ export class Deck extends Set3 {
     this.sea = this.add(ocean({ deep: '#0c3444', shal: '#3a7f86' }));
     this.sea.position.y = -2;
     const b = new Build();
-    b.box(24, .5, 36, '#3d4750', { p: [0, -.25, 0], uv: .8 });
+    b.box(24, .5, 36, '#333c44', { p: [0, -.25, 0], uv: .8 });
     for (const s of [-1, 1]) { b.box(.3, 1.4, 36, '#8d99a3', { p: [s * 11.8, .7, 0], uv: .4 }); b.box(.5, .18, 36, '#99a5ae', { p: [s * 11.8, 1.5, 0] }); }
     // aft bulkhead with door, portholes, pipes
     b.box(24, 7, .6, '#78848e', { p: [0, 3.5, -17.5], uv: .5 });
@@ -309,7 +344,7 @@ export class Deck extends Set3 {
     b.cyl(.9, .9, .12, '#6e5a40', { p: [-6, .1, 6], n: 18 });
     b.tor(.7, .14, '#c9b98a', { p: [-8.5, .2, -4], n: 20 });
     b.mesh; // no-op guard
-    this.add(b.mesh(lite({ vc: true, map: 'hull', met: .7, rgh: .3, spec: 1.2, shin: 40 })));
+    this.add(b.mesh(lite({ vc: true, map: 'hull', met: .34, rgh: .55, spec: .6, shin: 22 })));
     // trainable torpedo tube mount (fires abeam, +x)
     const tg = new THREE.Group(), tb = new Build();
     tb.cyl(1.6, 1.8, .6, '#7f8a93', { p: [0, .3, 0], n: 16 });
