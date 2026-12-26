@@ -210,7 +210,7 @@ export function chain() {
 const WV = [[.22, .11, 1.0, .5], [-.17, .31, 1.3, .3], [.62, -.4, 1.9, .15], [1.1, .9, 2.6, .07]];
 export const waveY = (x, z, t, A = .5) => WV.reduce((s, [a, b, c, h]) => s + h * Math.sin(a * x + b * z + c * t), 0) * A;
 export function ocean(cols) {
-  const S = 1200, n = 170, g = new THREE.PlaneGeometry(S, S, n, n); g.rotateX(-PI / 2); const P = g.attributes.position; for (let i = 0; i < P.count; i++) { let x = P.getX(i) / (S / 2), z = P.getZ(i) / (S / 2); P.setXYZ(i, Math.sign(x) * Math.abs(x) ** 2.7 * S / 2, 0, Math.sign(z) * Math.abs(z) ** 2.7 * S / 2); }
+  const S = 4600, n = 170, g = new THREE.PlaneGeometry(S, S, n, n); g.rotateX(-PI / 2); const P = g.attributes.position; for (let i = 0; i < P.count; i++) { let x = P.getX(i) / (S / 2), z = P.getZ(i) / (S / 2); P.setXYZ(i, Math.sign(x) * Math.abs(x) ** 2.7 * S / 2, 0, Math.sign(z) * Math.abs(z) ** 2.7 * S / 2); }
   const W = WV.map(([a, b, c, h]) => `s+=${h.toFixed(3)}*sin(${a.toFixed(3)}*p.x+${b.toFixed(3)}*p.y+${c.toFixed(3)}*uT);`).join(''), D = WV.map(([a, b, c, h]) => `d+=vec2(${a.toFixed(3)},${b.toFixed(3)})*${h.toFixed(3)}*cos(${a.toFixed(3)}*p.x+${b.toFixed(3)}*p.y+${c.toFixed(3)}*uT);`).join('');
   const U = { ...LU, map: { value: getTex('water') }, uA: { value: .5 }, uS: { value: new THREE.Vector4(0, 0, 1, 0) }, uF: { value: 1 }, dp: { value: C(cols.deep) }, sh: { value: C(cols.shal) }, uW: { value: 0 } };
   const m = new THREE.ShaderMaterial({ uniforms: U, vertexShader: `uniform float uT,uA;varying vec3 w;varying float h;float wv(vec2 p){float s=0.;${W}return s;}void main(){w=(modelMatrix*vec4(position,1.)).xyz;h=wv(w.xz);w.y+=h*uA;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
@@ -225,7 +225,9 @@ export function ocean(cols) {
     vec2 q=p-uS.xy;q=vec2(uS.z*q.x-uS.w*q.y,uS.w*q.x+uS.z*q.y);float kz=q.y/34.;float hw=2.05*pow(max(0.,1.-pow(abs(kz),2.6)),.8);float e=abs(q.x)-hw;float nz=tx(p*.17+uT*.03)*.6+tx(p*.43-uT*.05)*.55;
     float f=uF*(1.-smoothstep(0.,.85,e))*step(abs(kz),1.02);float wk=uF*uW*(1.-smoothstep(1.5,3.5+max(0.,-kz-.9)*10.,abs(q.x)))*smoothstep(-.6,-1.,kz)*exp(min(0.,kz+1.)*.5);
     f=max(f,wk);f=max(f,smoothstep(.50,.93,h)*.72);f*=smoothstep(.42,.72,nz+f*.35);f*=mix(1.,smoothstep(.15,.75,tx(p*.09+vec2(uT*.06,-uT*.04))+.15),.55);col=mix(col,vec3(.87,.93,.95)*(sunC*.34+.14),clamp(f,0.,.66));
-    float z=ds*fogD;col=mix(fogC,col,exp(-z*z));gl_FragColor=vec4(col,1.);}` });
+    float z=ds*fogD;col=mix(fogC,col,exp(-z*z));
+    float hz=smoothstep(90.,1800.,ds);vec3 hzc=mix(fogC*.58,sh*.52,.5)*(.88+sunC.r*.10);col=mix(col,hzc,hz*.60);
+    gl_FragColor=vec4(col,1.);}` });
   const x = new THREE.Mesh(g, m); x.frustumCulled = false; x.userData.u = U; return x;
 }
 function coast(S, z, col, seed, h, x0 = 0) { const r = rng(seed), b = new Build(), pts = [[-170, -2]]; let y = h * .5; for (let i = 0; i <= 40; i++) { y = clamp(y + (r() - .48) * h * .34, h * .25, h); pts.push([-160 + i * 8, y]); } pts.push([170, -2]); b.ext(pts, 3, col, { p: [x0, 0, z], bev: .1 }); S.add(b.mesh(mat({ vc: true, map: 'grunge', kind: 'lam' }), false)); }

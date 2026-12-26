@@ -72,6 +72,26 @@ export function getTex(n) {
     case 'spark': { [c, g] = canvas(256); g.translate(128, 128); g.globalCompositeOperation = 'lighter'; for (const [L, wd, a] of [[124, 5, 0], [124, 5, Math.PI / 2], [54, 4, Math.PI / 4], [54, 4, -Math.PI / 4]]) { g.save(); g.rotate(a); const q = g.createLinearGradient(-L, 0, L, 0); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(.5, 'rgba(255,255,255,1)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.beginPath(); g.moveTo(-L, 0); g.quadraticCurveTo(0, -wd, L, 0); g.quadraticCurveTo(0, wd, -L, 0); g.fill(); g.restore(); } const q = g.createRadialGradient(0, 0, 0, 0, 0, 34); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.3, 'rgba(255,255,255,.5)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(-40, -40, 80, 80); } break;
     case 'water': c = strokes(512, '#8a8a8a', ['#ffffff', '#6a6a6a', '#a8a8a8', '#505050'], 1500, 60, 5, 13, 0, .35); break;
   }
+  // ---- every surface map is mastered at 1024 and gets a real micro-detail pass,
+  // so close-ups (deck planks, plating, cloth) hold grain instead of soft blobs.
+  if (!['puff', 'glow', 'bubble', 'drop', 'spark', 'feather', 'chip', 'tuft'].includes(n)) {
+    const B = document.createElement('canvas'); B.width = B.height = 1024;
+    const bg = B.getContext('2d'); bg.imageSmoothingEnabled = true; bg.imageSmoothingQuality = 'high';
+    bg.drawImage(c, 0, 0, 1024, 1024);
+    const mr = rng(n.length * 31 + 7);
+    bg.globalCompositeOperation = 'overlay';
+    for (let i = 0; i < 14000; i++) {                       // micro grit / tooth
+      const x = mr() * 1024, y = mr() * 1024, s = .7 + mr() * 1.9, v = mr() > .5 ? 255 : 0;
+      bg.globalAlpha = .04 + mr() * .10; bg.fillStyle = `rgb(${v},${v},${v})`; bg.fillRect(x, y, s, s);
+    }
+    bg.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < 260; i++) {                          // fine scratches, hairline seams
+      const x = mr() * 1024, y = mr() * 1024, l = 12 + mr() * 150, a = (mr() - .5) * .5 + (n === 'wood' || n === 'steel' ? 0 : 1.57);
+      bg.globalAlpha = .05 + mr() * .10; bg.strokeStyle = mr() > .5 ? '#ffffff' : '#332a24';
+      bg.lineWidth = .6 + mr() * 1.1; bg.beginPath(); bg.moveTo(x, y); bg.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); bg.stroke();
+    }
+    bg.globalAlpha = 1; c = B;
+  }
   const t = tex(c, ['puff', 'glow', 'leaf', 'tuft', 'feather', 'chip', 'bubble', 'drop', 'spark'].includes(n) ? null : 1); return T[n] = t;
 }
 
@@ -240,13 +260,16 @@ export function skyShader(o = {}) {
         vec3 col=mix(hor,mid,smoothstep(0.,.20,pow(y,.8)));
         col=mix(col,top,smoothstep(.16,.92,y));
         vec3 sd=normalize(sunD);float s=max(dot(d,sd),0.);
-        col+=sc*(pow(s,1500.)*11.+pow(s,110.)*.55+pow(s,9.)*.07);
-        col=mix(col,hor*.94,smoothstep(.10,0.,y)*.28);
+        col+=sc*(pow(s,1500.)*11.+pow(s,110.)*.5+pow(s,9.)*.032);
+        vec3 band=mix(hor*.80,mid*.92,smoothstep(0.,.12,y));
+        col=mix(col,band,smoothstep(.14,0.,y)*.55);
         if(d.y>.008){
-          vec2 uv=d.xz/max(d.y,.02);
+          vec2 uv=d.xz/max(d.y,.02);uv*=1.+1.9*exp(-max(d.y,0.)*7.0);
           vec2 q=uv*.60*scl+vec2(uT*.0042,uT*.0019);
           float f=fbm(q*1.05)*.72+fbm(q*2.85+4.1)*.34;
-          float dens=smoothstep(cov,cov+.20,f);
+          float f2=fbm(q*6.4+11.3)*.5+fbm(q*13.0-3.7)*.25;
+          float dens=smoothstep(cov-.02,cov+.34,f)*.94+smoothstep(cov+.18,cov+.52,f2)*.16;
+          dens=clamp(dens,0.,1.);
           vec2 so=normalize(sd.xz+vec2(1e-4,0.))*0.13;
           float fl=fbm((q+so)*1.05)*.72+fbm((q+so)*2.85+4.1)*.34;
           float lit=clamp((dens-smoothstep(cov,cov+.20,fl))*5.0+(1.-dens),0.,1.);
