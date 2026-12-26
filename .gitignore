@@ -26,3 +26,7 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+
+# project symlinks to shared toolchain
+sam-short/node_modules
+sam-short/out/chr

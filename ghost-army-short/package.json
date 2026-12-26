@@ -1,0 +1,22 @@
+{
+  "name": "ghost-army-short",
+  "private": true,
+  "type": "module",
+  "description": "WW2 Ghost Army 9:16 Short - 1080x1920 @ 40fps, rendered from code (Three.js + 2.5D ink rigs)",
+  "scripts": {
+    "setup": "node tools/setup.mjs",
+    "bundle": "node tools/bundle.mjs",
+    "audio": "python3 tools/audio.py",
+    "qa": "python3 tools/qa.py"
+  },
+  "dependencies": {
+    "@fontsource/alfa-slab-one": "^5.3.1",
+    "@fontsource/montserrat": "^5.3.1",
+    "@fontsource/oswald": "^5.3.1",
+    "@fontsource/special-elite": "^5.3.1",
+    "@sparticuz/chromium": "^158.0.1",
+    "esbuild": "^0.28.2",
+    "puppeteer-core": "^26.3.0",
+    "three": "^0.188.0"
+  }
+}
