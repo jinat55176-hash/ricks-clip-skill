@@ -51,6 +51,8 @@ the paper card, the sz benchmark and the intermediate experiments — was **dele
 
 | 22 | 2026-12-22 | **HOOK v4 — Consistency-Engine build**: same Ghost Army hook rebuilt to `Shorts_Consistency_Engine.pdf` — Balloon-Head v1 character (head Ø 36 u @ 82 u, helmet dome 17 u, torso 22→27 u × 33 u, mittens, boots) walking a canyon road under a tethered inflatable rubber tank, 3D-A palette (`#d9652f` rock / `#e9bb85` sand / `#2f4bb5` sky / `#3a3d85` shade / `#2e8f96` teal / `#d9a13b` brass), one sun at α = 24° (shadow = 2.25 h), three-source rig (key 1.0 / fill 0.30 @7500 K / rim 1.3 @3000 K), single-word captions in the 78–86 % band | 720×1280 · 30 fps · 10.00 s | 10 s | `checks/hook_v4_720p.mp4` (7.0 MB) · source `hook-blender/scene4.py` + `hook_blender_{encode4,mix4}.sh` · Drive `1P3SvYaeIoC2HA2XQqkpli1s1l2umxFf1` (public) | 🆕 first clip built to the production bible |
 
+| 23 | 2026-12-22 | **HOOK v5 — dense miniature portrait** (rebuilt after the "same-same" note): close-up Balloon-Head with white sclera/eyes, flat cap, blush and smile, 35 mm f/1.6 shallow-DOF portrait push; set dressed with rust crates, teal jerrycans, sandbag wall, red canvas tent, painted signboard, mesas and the tethered rubber tank 11 m back; 300 dust motes; HUD progress rail + single-word captions | 720×1280 · 30 fps · 10.00 s | 10 s | `checks/hook_v5_720p.mp4` (8.6 MB) · source `hook-blender/scene5.py` + `hook_blender_encode5.sh` | 🆕 new look, awaiting reaction |
+
 ## Cleanup note (27 Dec 2026, v1.4)
 
 Per the client's instruction — *"keep only the first three projects and my rules, delete everything else"* —

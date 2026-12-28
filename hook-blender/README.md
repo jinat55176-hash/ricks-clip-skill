@@ -64,3 +64,23 @@ bash hook_blender_encode4.sh /tmp/f4 ../checks/hook_v4_720p.mp4
 ```
 
 Output: `checks/hook_v4_720p.mp4` — 720×1280, 30 fps, 10.00 s, stereo, 7.0 MB.
+
+---
+
+## v5 — dense miniature portrait (the reference-short family)
+
+Rebuilt from scratch after the "same-same" note. New scene, new camera language, new character build:
+
+| File | What it is |
+|---|---|
+| `scene5.py` | close-up set: 130 m noise-displaced sand with wind ripples, 320 pebbles + 520 scrub clumps (two merged bmeshes), rust crate stack + teal jerrycans in the foreground, sandbag wall, red canvas tent, olive signboard, mesas 70–180 m out, floating rubber tank 11 m back with four tethers, 300 dust motes (one emissive mesh) |
+| character | Balloon-Head close-up: 44 u head, white sclera + pupils, brows, torus smile, blush, flat cap (dome + brim + peak), collar + belt, olive jacket, mittens, boots — hero fills ~60 % of frame height |
+| camera | 35 mm, f/1.6 shallow DOF focused on the head, 4.15 → 3.81 m push (1 %/s), 21° sun behind-right (`rot X = −71°`, `Z = −40°`) → long shadows toward camera, 170 W cool fill, 900 W warm rim |
+| `hook_blender_encode5.sh` | warm miniature grade, HUD progress rail with three ticks, 17 single-word captions (78–86 % band, 54 px + 6 px stroke), stereo bed (`hook_blender_mix4.sh`, mean −17 dB / peak −2 dB) |
+
+```bash
+LD_LIBRARY_PATH=/home/user/stub /home/user/bl/bin/python scene5.py /tmp/f5 1 100 3 0.6667   # ~13 s/frame
+bash hook_blender_encode5.sh /tmp/f5 ../checks/hook_v5_720p.mp4
+```
+
+Output: `checks/hook_v5_720p.mp4` — 720×1280, 30 fps, 10.00 s, stereo.
