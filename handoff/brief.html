@@ -1,0 +1,241 @@
+<!doctype html><meta charset="utf-8">
+<title>RICKS CLIP — Master Production Brief</title>
+<style>
+  @page { size: A4; margin: 14mm 13mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Helvetica, Arial, sans-serif; color: #17222c; font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1 { font-size: 26pt; line-height: 1.1; margin: 0 0 6mm; letter-spacing: -.3pt; }
+  h2 { font-size: 14pt; margin: 8mm 0 3mm; padding-left: 3mm; border-left: 4px solid #ffd21e; color: #0d3441; }
+  h3 { font-size: 11pt; margin: 5mm 0 2mm; color: #16656e; text-transform: uppercase; letter-spacing: .5pt; }
+  p { margin: 0 0 2.5mm; }
+  .cover { background: #0a2c3c; color: #eef4f7; padding: 16mm 12mm; border-radius: 3mm; margin-bottom: 8mm; }
+  .cover .kicker { color: #ffd21e; font-weight: bold; letter-spacing: 2pt; font-size: 9pt; }
+  .cover p { color: #b9cfd8; font-size: 10pt; }
+  .meta { display: flex; gap: 6mm; font-size: 8.5pt; color: #7fa3ad; margin-top: 8mm; }
+  .meta div { flex: 1; border-top: 1px solid #26485a; padding-top: 2mm; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9pt; }
+  th { text-align: left; background: #e9eff2; padding: 2mm; border-bottom: 1.5px solid #b9c9d1; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .4pt; }
+  td { padding: 2mm; border-bottom: 1px solid #dde5e9; vertical-align: top; }
+  td.q { font-style: italic; color: #b3341f; width: 32%; }
+  pre { background: #0f2630; color: #d7e6ec; padding: 3mm; border-radius: 2mm; font-size: 7.8pt; line-height: 1.45; font-family: "Courier New", monospace; white-space: pre-wrap; margin: 2mm 0 4mm; }
+  code { background: #e9eff2; padding: .3mm 1mm; border-radius: 1mm; font-family: "Courier New", monospace; font-size: 9pt; }
+  img { width: 100%; display: block; border-radius: 1.5mm; }
+  .row { display: flex; gap: 4mm; margin: 3mm 0; }
+  .row > div { flex: 1; }
+  .cap { font-size: 8pt; color: #5b7280; margin-top: 1.5mm; }
+  .ok { color: #17795a; font-weight: bold; }
+  .no { color: #b3341f; font-weight: bold; }
+  .card { border: 1px solid #cfdae0; border-left: 4px solid #1f8a8c; border-radius: 2mm; padding: 3mm 4mm; margin: 3mm 0; background: #f6f9fa; }
+  ul { margin: 0 0 3mm; padding-left: 5mm; } li { margin-bottom: 1mm; }
+  .check li { list-style: none; margin-left: -4mm; }
+  .check li:before { content: "☐ "; color: #1f8a8c; }
+  .pagebreak { page-break-before: always; }
+  .swatches { display: flex; gap: 2mm; margin: 2mm 0 4mm; }
+  .sw { flex: 1; height: 12mm; border-radius: 1.5mm; color: #fff; font-size: 7pt; padding: 1.5mm; }
+</style>
+
+<div class="cover">
+  <div class="kicker">MASTER PRODUCTION BRIEF · BACKUP PACK</div>
+  <h1>RICKS CLIP<br>Cinematic Shorts — How To Rebuild Everything</h1>
+  <p>Style DNA, client rules, approved references, exact prompts, render pipeline and acceptance
+  checklist for vertical 9:16 “Segment Zero” style clips: painterly-3D environments + code-drawn
+  sticker characters + karaoke captions + HUD.</p>
+  <div class="meta">
+    <div>VERSION<br><b style="color:#eef4f7">1.1 — 26 Dec 2026</b></div>
+    <div>FORMAT<br><b style="color:#eef4f7">1080×1920 · 30 fps · H.264 · AAC</b></div>
+    <div>ENGINE<br><b style="color:#eef4f7">three.js + canvas 2D · headless Chromium</b></div>
+    <div>USE<br><b style="color:#eef4f7">Rebuild · Hand to another AI · Continue</b></div>
+  </div>
+</div>
+
+
+<h2>0 · Project history — from the very first film</h2>
+<p>Everything below was <b>100 % code-rendered</b> (three.js + canvas, headless Chromium, ffmpeg).
+Oldest → newest. Full detail in <code>PROJECT_HISTORY.md</code>.</p>
+<table>
+  <tr><th>#</th><th>Date</th><th>Film</th><th>Spec</th><th>Where</th><th>Verdict</th></tr>
+  <tr><td>1</td><td>23 Dec</td><td>Ghost Army (v1 → v2)</td><td>1080×1920 · 40 fps · ~110 s</td><td>Drive <code>1wLjRQQs…TI_</code> · code <code>ghost-army-short</code></td><td><span class="ok">accepted</span></td></tr>
+  <tr><td>2</td><td>23 Dec</td><td>The Great Emu War of 1932</td><td>1080×1920 · 40 fps · ~127 s</td><td>Drive <code>1IFgCA42…sFY</code> · code <code>emu-war-short</code></td><td><span class="ok">accepted</span></td></tr>
+  <tr><td>3</td><td>24 Dec</td><td>The Submarine Sunk by a Toilet — U-1206</td><td>1080×1920 · 40 fps · ~130 s</td><td>Drive <code>1H7oklgF…TsOL</code> · code <code>uboat-short</code></td><td><span class="ok">accepted</span></td></tr>
+  <tr><td>4</td><td>25 Dec</td><td>Willie (v1 → v3)</td><td>1080×1920</td><td>code <code>willie-short</code> · <code>checks/v3-*.jpg</code></td><td>⚠ revisions, not fully archived</td></tr>
+  <tr><td>5</td><td>26 Dec</td><td>Unsinkable Sam — film D v5</td><td>1080×1920 · ~90 s · −15.4 LUFS</td><td>Drive <code>1SgAVfHm…RHog</code> · local</td><td><span class="ok">accepted</span></td></tr>
+  <tr><td>6</td><td>26 Dec</td><td>Wojtek — film C v5</td><td>1080×1920 · ~81 s · −15.4 LUFS</td><td>Drive <code>1x7J-98KU…33o3</code> · local</td><td><span class="ok">accepted</span></td></tr>
+  <tr><td>7</td><td>26 Dec</td><td>Horse rearing — 3D code build (v1)</td><td>1080×1920 · 30 fps · 5 s</td><td><code>videos/horse_rear_5s.mp4</code></td><td><span class="ok">accepted</span></td></tr>
+  <tr><td>8</td><td>26 Dec</td><td>Horse v2 re-encode (plays everywhere)</td><td>1080×1920 · BT.709 tv</td><td><code>videos/horse_rear_5s_v2.mp4</code></td><td><span class="ok">accepted</span></td></tr>
+  <tr><td>9</td><td>26 Dec</td><td>Horse 720p light</td><td>720×1280 · 5 s</td><td><code>videos/horse_720.mp4</code></td><td><span class="ok">accepted</span></td></tr>
+  <tr><td>10</td><td>26 Dec</td><td>Horse — hero version (art plate + camera + wind)</td><td>1080×1920 · 30 fps · 5 s</td><td><code>videos/horse_hero_5s.mp4</code></td><td><span class="ok">best of the 5 s set</span></td></tr>
+  <tr><td>11</td><td>26 Dec</td><td>Paper-cutout card (“+$53K per month”)</td><td>1080×1920 · 30 fps · 5 s</td><td><code>videos/paper_card_5s.mp4</code></td><td><span class="no">rejected</span></td></tr>
+  <tr><td>12</td><td>26 Dec</td><td>Segment Zero style comp (rail yard + sticker porter + karaoke caption + HUD + snow)</td><td>1080×1920 · 30 fps · 4 s</td><td><code>sz-short/</code> — proof frames only</td><td>⚠ 80 % built, never encoded</td></tr>
+  <tr><td>—</td><td>—</td><td>Hitler 4-film scripts (A/B unmade)</td><td>—</td><td><code>docs/next4-scripts.md</code></td><td>📄 scripts only</td></tr>
+</table>
+<div class="card"><b>Why the early films look better than the later 5-second ones:</b> the long films share
+<b>one clock</b> between narration, captions and picture (<code>src/clock.js</code>), and every beat gets a rich
+procedural environment. The 5-second clips threw that structure away and animated a single shot.
+<b>Combination never tried yet:</b> Ghost Army / Emu War pipeline (clock + captions + narrated beats) +
+Segment Zero art direction. That is the most likely path to the client’s bar.</div>
+
+<h2>1 · What this pack is for</h2>
+<p>If every prompt, screenshot and render is lost, this document plus its folder lets you (or any other AI)
+reproduce the same quality without starting over. Three ways to use it:</p>
+<div class="card"><b>A. Rebuild</b> — follow §6, run the two node commands and the ffmpeg encode. Everything is deterministic.<br>
+<b>B. Hand over</b> — give <code>rules/HANDOFF_PROMPT.md</code> to any AI. It is a single self-contained brief.<br>
+<b>C. Continue</b> — use the storyboard in §9; each row becomes one prompt from §4.4.</div>
+
+<h2>2 · Client rules (verbatim, do not violate)</h2>
+<table>
+  <tr><th>Said</th><th>Rule it creates</th></tr>
+  <tr><td class="q">“ami chassi purota code diye render hobe”</td><td>Prefer code-rendered output (three.js / WebGL / canvas). AI art is allowed only as the environment plate; characters must be code-drawn.</td></tr>
+  <tr><td class="q">“protita bisoy nijesso vabe norbe”</td><td>Every element animates independently — character parts, props, rope, particles, HUD.</td></tr>
+  <tr><td class="q">“high textures hobe”</td><td>High <i>texture</i> detail (1024+, grime, paper fibre, halftone) — not high polycount.</td></tr>
+  <tr><td class="q">“1024 texture ar kotaa bolsi resulation na”</td><td>1024 = texture resolution, not render resolution.</td></tr>
+  <tr><td class="q">“Ato baze keno?”</td><td>Flat, empty backgrounds are rejected. Rich environment is mandatory.</td></tr>
+  <tr><td class="q">“Tao dekha jasse na”</td><td>Google Drive can stall on “still processing” → always ship a directly playable local file + a 720p light copy.</td></tr>
+  <tr><td class="q">“5 sec e jeno ekta pic na, camera moving hoy”</td><td>Continuous camera + subject motion. No held frames.</td></tr>
+  <tr><td class="q">“eirokom fao animation jate na banao”</td><td>Do not deliver cheap cutout animation again. Match the GIF references below.</td></tr>
+</table>
+
+<h2>3 · The quality target (reference DNA)</h2>
+<div class="row">
+  <div><img src="img/ref_gif_1.jpg"><div class="cap">Reference GIF 1 — “Why Every Train Carries Sand” (dark, saturated, snowy rail yard, karaoke captions, HUD gauge).</div></div>
+</div>
+<div class="row">
+  <div><img src="img/ref_gif_2.jpg"><div class="cap">Reference GIF 2 — winter railway, posterised grade, sticker porter character inside a detailed 3D scene.</div></div>
+</div>
+<p class="cap">Full GIFs and the 9 stills are in <code>ref/</code>.</p>
+
+<h3>The 8 ingredients — all eight are required</h3>
+<table>
+  <tr><th>#</th><th>Ingredient</th><th>How it is achieved</th></tr>
+  <tr><td>1</td><td>Detailed environment plate</td><td>One painted 3D plate per shot: weathered metal, snow, gravel, warm windows, volumetric steam. <b>70 % of the perceived quality.</b></td></tr>
+  <tr><td>2</td><td>Sticker character</td><td>Flat 2D parts, thick white die-cut border + ink outline, soft shadow, paper grain + halftone shading.</td></tr>
+  <tr><td>3</td><td>Fast cutting</td><td>1–2.5 s per shot, 8–10 shots per clip, new camera move on every cut.</td></tr>
+  <tr><td>4</td><td>Camera always moving</td><td>Push-in 1.5–2 %, drift ±0.1, roll ±0.005 rad, handheld noise.</td></tr>
+  <tr><td>5</td><td>Particles everywhere</td><td>Snow / steam / dust in 2–3 depth layers, never covering the subject.</td></tr>
+  <tr><td>6</td><td>Karaoke captions</td><td>Montserrat 900 white, 1–3 words, pop-in with overshoot, one at a time, lower third.</td></tr>
+  <tr><td>7</td><td>HUD</td><td>“◉ RICKS CLIP” wordmark top-left (60–80 % opacity) + one animated widget top-right.</td></tr>
+  <tr><td>8</td><td>Grade &amp; sound</td><td>Cool shadows / warm highlights, bloom, grain, vignette; wind, steam, whoosh, stamp.</td></tr>
+</table>
+<div class="swatches">
+  <div class="sw" style="background:#0a2c3c">#0a2c3c</div><div class="sw" style="background:#0d3b4a">#0d3b4a</div>
+  <div class="sw" style="background:#1f8a8c">#1f8a8c</div><div class="sw" style="background:#ffd21e;color:#17222c">#ffd21e</div>
+  <div class="sw" style="background:#d1402f">#d1402f</div><div class="sw" style="background:#ffb45a;color:#17222c">#ffb45a</div>
+  <div class="sw" style="background:#f8f4ea;color:#17222c">#f8f4ea</div><div class="sw" style="background:#16212b">#16212b</div>
+</div>
+
+<div class="pagebreak"></div>
+<h2>4 · Character spec (code-drawn sticker)</h2>
+<div class="row">
+  <div style="flex:0 0 34%"><img src="img/ref_card.png"><div class="cap">Client’s character card — the sticker language (white die-cut edge, flat fills, heavy type).</div></div>
+  <div>
+    <ul>
+      <li>Round cream head <code>#fbf1e2</code>, head : body ≈ 1 : 2.6, mitten hands, straight legs.</li>
+      <li>Striped cap (blue/white crown + darker visor), brown sideburn.</li>
+      <li>Thick angled brows, half-lidded eyes + pupil + specular dot, smirk with teeth, white beard, red neckerchief.</li>
+      <li>Teal vest <code>#1c8b8d</code> over white shirt, dark belt + brass buckle, cream trousers, sandals.</li>
+      <li>Separate pivots: head, torso, upper arm ×2, forearm ×2, leg ×2, eyelid ×2 (blink = eyelid scales from the top).</li>
+      <li>Tint the whole character <code>#e8eef4</code> so it sits inside the scene grade.</li>
+      <li>Draw order per part: blurred shadow → white border (2×11 px) → flat fill → multiply shading → halftone → 3.4 px ink outline → 2400 paper fibres.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>5 · Approved vs rejected</h2>
+<div class="row">
+  <div><img src="img/v_hero.jpg"><div class="cap"><span class="ok">APPROVED — horse_hero_5s.mp4</span><br>Detailed plate + smooth push-in + grain + wind bed. This is the bar for “looks expensive”.</div></div>
+</div>
+<div class="row">
+  <div><img src="img/v_rear.jpg"><div class="cap"><span class="ok">ACCEPTED — horse_rear_5s.mp4 / _v2.mp4</span><br>Fully code-built 3D: lofted horse anatomy, 24k grass tufts, 3-segment legs, rider.</div></div>
+</div>
+<div class="row">
+  <div><img src="img/v_card.jpg"><div class="cap"><span class="no">REJECTED — paper_card_5s.mp4</span><br>Empty gradient background, single long shot, no captions, no HUD. This is exactly what the client called “fao animation”.</div></div>
+</div>
+<p><b>Lesson:</b> the character was never the problem. The <b>environment, the cutting rhythm and the typography</b> are what make the reference look professional.</p>
+
+<div class="pagebreak"></div>
+<h2>6 · Prompt pack (copy-paste)</h2>
+<h3>6.1 Environment plate — image model, 9:16</h3>
+<pre>Cinematic still from a stylised 3D animated short film, vertical 9:16 composition.
+{SCENE}. Deep teal-blue palette with warm amber rim light, volumetric {steam / snow},
+snowflakes in the air, painterly textured surfaces with wear, grime and chipped paint,
+shallow depth of field, subtle film grain, soft vignette.
+Empty foreground area on the {left / right} for a character, no people, no text, no watermark.</pre>
+<p><b>Proven SCENE values</b></p>
+<ul>
+  <li><b>Winter rail yard</b> — an old red-and-black steam locomotive standing on snowy rails at dusk in a mountain rail yard: snow-covered pine trees, a tall wooden water tower, a small wooden station hut with warm lit windows, drifts of snow on the tracks, gravel ballast; empty snow-covered platform in the lower right foreground.</li>
+  <li><b>Forest meadow, golden hour</b> — a glossy chestnut horse rearing on its hind legs in a sunlit forest meadow, tall pines, god rays, wildflowers and tall grass in the foreground, waterfall and mountain far behind.</li>
+  <li><b>Interior</b> — a warm 1980s kitchen, checkered floor, yellow curtains, sunlight through the window, old stove and table.</li>
+</ul>
+<h3>6.2 Shot prompt — AI video models (Veo / Kling / Runway)</h3>
+<pre>Style: Segment Zero — cinematic stylised 3D short, painterly textures, cold teal + warm amber grade, film grain.
+Shot: {camera move, e.g. slow dolly-in from the snowy platform} on {subject}. {action over 4 seconds}.
+A flat 2D cartoon sticker porter (round white head, striped cap, teal vest) stands at {position},
+idling, blinking, breath fog. Snow falls in three depth layers. Vertical 9:16, 30 fps, no text.</pre>
+<h3>6.3 Captions</h3>
+<pre>font: Montserrat 900, white #ffffff, 12 px dark stroke + blurred shadow,
+pop-in scale .80 → 1.00 with back-ease over 0.34 s, one caption at a time,
+lower third, 1–3 words, max 2.2 s per caption.</pre>
+
+<h2>7 · Pipeline</h2>
+<pre>project/
+  src/engine.js    THREE re-exports, easing, canvas/tex helpers, Post FX (AO, DOF, bloom, grade, grain)
+  src/kit.js       sticker kit: cut / sheet / part / halftone / grain + character parts
+  src/main.js      scene, per-element animation, window.init / window.render / window.draw
+  tools/bundle.mjs esbuild bundle + writes out/index.html (fonts inlined as data URIs)
+  tools/render.mjs puppeteer + chromium → out/&lt;dir&gt;/%05d.jpg   (args: dir, scale, quality, frames)
+
+node tools/bundle.mjs
+node tools/render.mjs out/final 1.0 .92 0-119     # 120 frames = 4 s @ 30 fps</pre>
+<p>The first rendered frame is slow (shader compile, texture upload); later frames run in well under a second
+at 1080×1920 for flat sticker scenes, ~1.3 s/frame for heavy 3D scenes.</p>
+<h3>7.1 Final encode — proven, plays on Drive / iOS / Android / browsers</h3>
+<pre>ffmpeg -y -framerate 30 -i out/final/%05d.jpg \
+  -f lavfi -i anullsrc=r=48000:cl=stereo \
+  -vf "scale=1080:1920:flags=lanczos,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setsar=1" \
+  -c:v libx264 -preset slow -crf 17 -profile:v high -level 4.0 -pix_fmt yuv420p -g 60 \
+  -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv \
+  -c:a aac -b:a 128k -shortest -movflags +faststart out/clip.mp4</pre>
+<p><b>Never</b> use <code>yuvj420p</code> or full-range for Drive — it stalls at “processing”. Always ship a
+720p light copy (<code>scale=720:1280</code>, crf 24) and run a decode test.</p>
+<h3>7.2 Settings that produced the approved look</h3>
+<table>
+  <tr><th>Parameter</th><th>Value</th></tr>
+  <tr><td>Camera</td><td>fov 24–37, push-in 1.5–2 % per clip, y-drift ±0.1, roll ±0.005 rad</td></tr>
+  <tr><td>Post</td><td>dof .5–.8 · foc = camera→subject distance · bloom .10–.30 · vignette .30–.42</td></tr>
+  <tr><td>Grade</td><td>warm [1.05, 1.00, .90] · cool [.86, .94, 1.12] · sat 1.06–1.14 · contrast 1.06–1.08</td></tr>
+  <tr><td>Frames</td><td>120 @ 30 fps = 4 s · 150 @ 30 fps = 5 s</td></tr>
+</table>
+
+<div class="pagebreak"></div>
+<h2>8 · Acceptance checklist</h2>
+<ul class="check">
+  <li>Environment is detailed and textured — not a gradient, not empty.</li>
+  <li>Character reads as the RICKS CLIP sticker (white die-cut border + ink outline).</li>
+  <li>Every element has its own motion (character parts, props, particles, HUD).</li>
+  <li>Camera moves for the whole duration — no held frame.</li>
+  <li>Snow / steam / dust in at least two depth layers, and none of them hide the subject.</li>
+  <li>One caption at a time, correct spelling, high contrast, lower third.</li>
+  <li>HUD wordmark + animated widget present at 60–80 % opacity.</li>
+  <li>Cool shadows, warm highlights, grain, vignette.</li>
+  <li>1080×1920 · 30 fps · BT.709 tv-range · AAC · <code>+faststart</code>; decode test passes.</li>
+  <li>Delivered as a local playable file <b>and</i> a Drive link, plus a 720p light copy.</li>
+</ul>
+
+<h2>9 · Next 5 shots — storyboard</h2>
+<table>
+  <tr><th>#</th><th>Shot</th><th>Camera</th><th>Action</th><th>Caption</th></tr>
+  <tr><td>1</td><td>Porter on the snowy platform, steam around</td><td>slow dolly-in</td><td>blink, breath fog, snow</td><td>“He poured”</td></tr>
+  <tr><td>2</td><td>Close-up of the sand-box on the locomotive</td><td>push-in on the hatch</td><td>lid flips open, sand glints</td><td>“the sand”</td></tr>
+  <tr><td>3</td><td>Wide rail yard at dusk, train pulling out</td><td>lateral truck</td><td>wheels turn, steam bursts</td><td>“into the boiler”</td></tr>
+  <tr><td>4</td><td>Rickshaw puller under a street lamp in the rain</td><td>slow tilt-up</td><td>canopy drips, he wipes his brow</td><td>“and the wheels”</td></tr>
+  <tr><td>5</td><td>Pay-off card: yellow tag swinging over the yard</td><td>push-in + pendulum</td><td>tag swings, dust, stamp lands</td><td>“+$53K per month”</td></tr>
+</table>
+<p><b>Workflow:</b> produce one <b>2-second benchmark shot</b> first and get approval — then batch the rest. This
+prevents another round of rejected output.</p>
+
+<h2>10 · Asset manifest</h2>
+<pre>ref/      9 reference stills (Segment Zero) · 2 reference GIFs · character card · client PDF guide
+img/      contact sheets + thumbnails used in this PDF
+videos/   horse_hero_5s · horse_rear_5s · horse_rear_5s_v2 · horse_720 · paper_card_5s (rejected)
+code/     horse-3d / paper-cutout / segment-zero — full src + tools for each build
+rules/    HANDOFF_PROMPT.md (give to any AI) · this PDF</pre>
+<p class="cap">RICKS CLIP · Master Production Brief v1.1 · generated 2026-12-26 · keep this folder together.</p>
